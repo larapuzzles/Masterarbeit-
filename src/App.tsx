@@ -1,5 +1,6 @@
-import { useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import WalkingMap from "./components/WalkingMap";
+import { GAME_CONFIG } from "./data/gameConfig";
 import "./App.css";
 
 type StatName = "trust" | "motivation" | "results" | "safety";
@@ -382,6 +383,27 @@ export default function App() {
   const [experience, setExperience] = useState(0);
   const [completedCases, setCompletedCases] = useState<string[]>([]);
   const [customCase, setCustomCase] = useState<LeadershipCase | null>(null);
+  const [timeLeft, setTimeLeft] = useState<number>(GAME_CONFIG.timer.durationSeconds);
+  const [timedOut, setTimedOut] = useState(false);
+
+  useEffect(() => {
+    if (screen !== "scene" || selectedOption || timedOut || !GAME_CONFIG.timer.enabled) {
+      return;
+    }
+
+    const timerId = window.setInterval(() => {
+      setTimeLeft((remaining) => {
+        if (remaining <= 1) {
+          window.clearInterval(timerId);
+          setTimedOut(true);
+          return 0;
+        }
+        return remaining - 1;
+      });
+    }, 1000);
+
+    return () => window.clearInterval(timerId);
+  }, [screen, selectedOption, timedOut]);
 
   function startMode(nextMode: Mode) {
     setMode(nextMode);
@@ -402,6 +424,8 @@ export default function App() {
   function enterStandardCase(item: LeadershipCase) {
     setActiveCase(item);
     setSelectedOption(null);
+    setTimeLeft(GAME_CONFIG.timer.durationSeconds);
+    setTimedOut(false);
     setScreen("scene");
   }
 
@@ -465,11 +489,13 @@ export default function App() {
     if (!customCase) return;
     setActiveCase(customCase);
     setSelectedOption(null);
+    setTimeLeft(GAME_CONFIG.timer.durationSeconds);
+    setTimedOut(false);
     setScreen("scene");
   }
 
   function chooseOption(option: DecisionOption) {
-    if (!activeCase || selectedOption) return;
+    if (!activeCase || selectedOption || timedOut) return;
 
     setSelectedOption(option);
 
@@ -494,11 +520,16 @@ export default function App() {
     setScreen("map");
     setActiveCase(null);
     setSelectedOption(null);
+    setTimedOut(false);
   }
 
   const level = experience >= 250 ? 3 : experience >= 100 ? 2 : 1;
   const levelName = ["", "Neue Führungskraft", "Teamgestalter*in", "Bereichsarchitekt*in"][level];
   const growth = Math.min(100, experience % 100);
+  const timerPercent = (timeLeft / GAME_CONFIG.timer.durationSeconds) * 100;
+  const timerText = `${Math.floor(timeLeft / 60)
+    .toString()
+    .padStart(2, "0")}:${(timeLeft % 60).toString().padStart(2, "0")}`;
 
   return (
     <main className="app-shell">
@@ -800,8 +831,31 @@ export default function App() {
               <h1>{activeCase.title}</h1>
             </div>
             <span className="scene-status">
-              {selectedOption ? "Entscheidung reflektieren" : "Dein nächster Schritt"}
+              {timedOut
+                ? "Zeit abgelaufen"
+                : selectedOption
+                  ? "Entscheidung reflektieren"
+                  : "Dein nächster Schritt"}
             </span>
+          </div>
+
+          <div className={`decision-timer${timeLeft <= GAME_CONFIG.timer.warningAtSeconds ? " timer-warning" : ""}`}>
+            <div className="timer-copy">
+              <span className="timer-clock" aria-hidden="true">◷</span>
+              <div>
+                <strong>{timedOut ? "Keine rechtzeitige Entscheidung" : `Noch ${timerText}`}</strong>
+                <span>
+                  {timedOut
+                    ? "Das Zögern kann die Situation beeinflussen."
+                    : timeLeft <= GAME_CONFIG.timer.warningAtSeconds
+                      ? "Noch 30 Sekunden – wähle in deinem Tempo."
+                      : "Nimm dir einen Moment für deine Entscheidung."}
+                </span>
+              </div>
+            </div>
+            <div className="timer-track" role="progressbar" aria-label="Verbleibende Entscheidungszeit" aria-valuenow={timeLeft} aria-valuemin={0} aria-valuemax={GAME_CONFIG.timer.durationSeconds}>
+              <span style={{ width: `${timerPercent}%` }} />
+            </div>
           </div>
 
           <div className="scene-grid">
@@ -844,6 +898,24 @@ export default function App() {
                   </button>
                 ))}
               </div>
+
+              {timedOut && (
+                <div className="consequence-card timeout-card" aria-live="polite">
+                  <p className="eyebrow">ZEITABLAUF · MÖGLICHE FOLGE</p>
+                  <p>
+                    Während keine Entscheidung getroffen wird, können sich Erwartungen
+                    verfestigen oder andere Beteiligte selbst handeln. Das ist keine
+                    Bewertung – es ist ein möglicher Verlauf dieser Situation.
+                  </p>
+                  <div className="reflection-box">
+                    <b>Kurze Reflexion</b>
+                    <span>Was hat dich in diesem Moment zögern lassen?</span>
+                  </div>
+                  <button className="primary-button return-button" onClick={returnToMap}>
+                    Zurück ins Unternehmen
+                  </button>
+                </div>
+              )}
 
               {selectedOption && (
                 <div className="consequence-card" aria-live="polite">
