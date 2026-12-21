@@ -268,6 +268,15 @@ export default function WalkingMap({ mode, onInteract }: WalkingMapProps) {
             </svg>
           </div>
         ))}
+               <div
+          className={`walking-player${isMoving ? " walking-player-moving" : ""}`}
+          style={{ left: `${position.x}%`, top: `${position.y}%` }}
+          aria-label="Deine Spielfigur"
+        >
+          <span className="player-head" />
+          <span className="player-body" />
+          <span className="player-legs" />
+          <span className="player-name">DU</span>
         </div>
 
         <div className="map-position-label" aria-live="polite">
