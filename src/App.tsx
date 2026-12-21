@@ -311,13 +311,42 @@ function Avatar({
   label: string;
   small?: boolean;
 }) {
+  const hairPaths: Record<string, string> = {
+    teal: "M16 28c0-12 8-20 18-20 12 0 19 9 18 21l-5-7c-8 3-17 3-26 0l-5 6z",
+    gold: "M13 29c-2-14 7-23 21-23s23 10 21 24l-5-4-2 17-6-8H24l-6 8-1-18z",
+    plum: "M15 30c0-14 7-22 19-22s19 8 19 22l-3 23-8-7H26l-8 7z",
+    navy: "M16 28c0-13 7-21 18-21 12 0 19 8 18 22l-5-6c-8 3-18 3-26 0z",
+  };
+
+  const hair = hairPaths[color] ?? hairPaths.navy;
+
   return (
-    <span
-      className={`avatar avatar-${color}${small ? " avatar-small" : ""}`}
-      aria-label={label}
-      title={label}
-    >
-      {initials}
+    <span className={`avatar${small ? " avatar-small" : ""}`}>
+      <svg
+        className={`portrait portrait-${color}`}
+        viewBox="0 0 64 64"
+        role="img"
+        aria-label={label}
+      >
+        <defs>
+          <clipPath id={`portrait-clip-${color}-${initials}`}>
+            <circle cx="32" cy="32" r="31" />
+          </clipPath>
+        </defs>
+        <g clipPath={`url(#portrait-clip-${color}-${initials})`}>
+          <rect width="64" height="64" className="portrait-background" />
+          <path d="M5 68c1-17 11-25 27-25s26 8 27 25" className="portrait-clothes" />
+          <path d="M27 39h10v12H27z" className="portrait-neck" />
+          <ellipse cx="20" cy="31" rx="4" ry="6" className="portrait-skin" />
+          <ellipse cx="44" cy="31" rx="4" ry="6" className="portrait-skin" />
+          <ellipse cx="32" cy="29" rx="14" ry="18" className="portrait-skin" />
+          <path d={hair} className="portrait-hair" />
+          <path d="M25 29h3M36 29h3" className="portrait-eyes" />
+          <path d="M32 30l-2 6 3 1" className="portrait-nose" />
+          <path d="M28 39q4 3 8 0" className="portrait-mouth" />
+          <path d="M23 47l9 8 9-8" className="portrait-collar" />
+        </g>
+      </svg>
     </span>
   );
 }
