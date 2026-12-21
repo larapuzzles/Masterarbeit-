@@ -165,7 +165,7 @@ h2 {
   font-size: 1.3rem;
 }
 
-.mode-card > span:not(.mode-label, .mode-action) {
+.mode-card > span:not(.mode-label):not(.mode-action) {
   color: var(--muted);
   line-height: 1.5;
 }
