@@ -2766,6 +2766,338 @@ body {
   .hallway-selection-ring {
     animation: none;
   }
+}
+
+/* Individual case mode follows the supplied full-scene reference layout. */
+.office-hallway-individual {
+  min-height: 0;
+  aspect-ratio: 3 / 2;
+  background: #193d4a;
+}
+
+.office-hallway-individual .office-hallway-image {
+  object-position: center;
+}
+
+.office-hallway-individual .hallway-back-individual {
+  top: 2%;
+  right: auto;
+  left: 21%;
+  min-width: 108px;
+  min-height: 38px;
+  border-color: rgb(255 255 255 / 55%);
+  background: rgb(5 42 57 / 92%);
+  font-size: 0.76rem;
+}
+
+.individual-perspective-indicator {
+  position: absolute;
+  z-index: 8;
+  top: 2.2%;
+  right: 1.2%;
+  display: flex;
+  width: 30%;
+  min-height: 6.5%;
+  align-items: center;
+  gap: clamp(5px, 1vw, 15px);
+  justify-content: center;
+  padding: 5px clamp(10px, 1.7vw, 24px);
+  border: 1px solid rgb(89 211 215 / 60%);
+  border-radius: 999px;
+  background: linear-gradient(110deg, rgb(6 49 55 / 96%), rgb(8 43 50 / 96%));
+  box-shadow: 0 4px 14px rgb(0 25 36 / 28%);
+  color: #fff;
+  font-size: clamp(0.62rem, 1.2vw, 1rem);
+}
+
+.perspective-bubble {
+  display: grid;
+  width: clamp(20px, 2.5vw, 36px);
+  height: clamp(18px, 2vw, 29px);
+  place-items: center;
+  border: 2px solid #a9c5c6;
+  border-radius: 50%;
+  color: #a9c5c6;
+  font-size: 0.42rem;
+  letter-spacing: 0.04em;
+}
+
+.perspective-active {
+  border-color: #ffbc4c;
+  color: #ffbc4c;
+  box-shadow: 0 0 10px rgb(255 188 76 / 72%);
+}
+
+.perspective-divider {
+  width: 1px;
+  height: 28px;
+  margin: 0 4px;
+  background: rgb(255 255 255 / 60%);
+}
+
+.individual-perspective-indicator b {
+  color: #ffc357;
+}
+
+.office-hallway-individual .hallway-hotspot {
+  width: clamp(150px, 15%, 250px);
+  min-height: clamp(48px, 5.5%, 64px);
+  padding: 6px 12px;
+  border: 1px solid rgb(159 241 247 / 85%);
+  border-radius: 999px;
+  background: linear-gradient(110deg, #082f42, #0b4f60);
+  box-shadow: 0 5px 16px rgb(0 27 43 / 32%), inset 0 0 0 1px rgb(255 255 255 / 10%);
+  color: white;
+}
+
+.office-hallway-individual .hallway-hotspot::after {
+  position: absolute;
+  bottom: -16px;
+  left: 50%;
+  width: 0;
+  height: 0;
+  border-top: 16px solid #21d8e6;
+  border-right: 15px solid transparent;
+  border-left: 15px solid transparent;
+  content: "";
+  filter: drop-shadow(0 2px 3px rgb(0 55 74 / 35%));
+  transform: translateX(-50%);
+}
+
+.individual-chat-icon {
+  display: grid;
+  width: clamp(30px, 3.4vw, 50px);
+  height: clamp(30px, 3.4vw, 50px);
+  flex: 0 0 auto;
+  place-items: center;
+  border-radius: 50%;
+  background: linear-gradient(145deg, #18bfc3, #087884);
+  box-shadow: 0 0 0 2px rgb(255 255 255 / 28%);
+  color: white;
+  font-size: 0.67rem;
+  letter-spacing: 0.12em;
+}
+
+.office-hallway-individual .hallway-hotspot-copy strong {
+  color: white;
+  font-size: clamp(0.75rem, 1.35vw, 1.12rem);
+}
+
+.office-hallway-individual .hallway-hotspot-selected {
+  border-color: #c9fcff;
+  box-shadow:
+    0 0 0 2px rgb(255 255 255 / 85%),
+    0 0 18px 5px rgb(0 224 255 / 64%),
+    0 5px 16px rgb(0 27 43 / 32%);
+}
+
+.office-hallway-individual .hallway-hotspot-selected::after {
+  border-top-color: #39e8f4;
+}
+
+.office-hallway-individual .hallway-selection-ring {
+  z-index: 5;
+  width: clamp(120px, 15.5%, 240px);
+  height: clamp(26px, 5.4%, 56px);
+  border: 4px solid #14dbe8;
+  background: rgb(9 218 231 / 11%);
+  box-shadow:
+    0 0 0 3px rgb(255 255 255 / 82%),
+    0 0 22px 8px rgb(0 224 255 / 82%),
+    inset 0 0 15px rgb(0 224 255 / 45%);
+}
+
+.office-hallway-individual .hallway-scene-caption {
+  bottom: 7.2%;
+  left: 1.25%;
+  width: 22.8%;
+  min-height: 17%;
+  max-width: none;
+  padding: 15px 17px;
+  border: 1px solid rgb(96 235 220 / 70%);
+  border-radius: 13px;
+  background: linear-gradient(125deg, #063d3c, #07524e);
+  box-shadow: 0 6px 18px rgb(0 27 33 / 35%);
+}
+
+.office-hallway-individual .hallway-caption-icon {
+  align-self: flex-start;
+  color: #ffbb46;
+  font-size: clamp(1.3rem, 2.2vw, 2rem);
+}
+
+.office-hallway-individual .hallway-scene-caption strong {
+  color: #fff;
+  font-size: clamp(0.83rem, 1.45vw, 1.2rem);
+}
+
+.office-hallway-individual .hallway-scene-caption small {
+  color: #f0f7f5;
+  font-size: clamp(0.65rem, 1.1vw, 0.98rem);
+  line-height: 1.4;
+}
+
+.office-hallway-individual .hallway-action-bar {
+  right: 9.5%;
+  bottom: 2.8%;
+  left: 25.5%;
+  min-height: 10.5%;
+  grid-template-columns: 1.2fr 0.85fr 0.95fr;
+  gap: 2%;
+  padding: 1.1% 2%;
+  border-color: rgb(67 235 219 / 75%);
+  border-radius: 24px;
+  background: linear-gradient(100deg, #063a3d, #074448);
+}
+
+.office-hallway-individual .hallway-action-bar button {
+  min-height: 52px;
+  gap: 9px;
+  padding: 8px 12px;
+  border-radius: 12px;
+  font-size: clamp(0.7rem, 1.4vw, 1.18rem);
+}
+
+.office-hallway-individual .hallway-primary-action {
+  border-color: #48e4e6;
+  background: linear-gradient(105deg, #08b8c5, #0398ad);
+  box-shadow: 0 0 15px rgb(9 207 218 / 27%);
+}
+
+.office-hallway-individual .hallway-primary-action:hover {
+  background: linear-gradient(105deg, #13cbd2, #08a9bd);
+}
+
+.office-hallway-individual .hallway-secondary-action {
+  background: rgb(10 47 61 / 90%);
+}
+
+.office-hallway-individual .hallway-ai-action {
+  border-color: rgb(200 218 219 / 58%);
+  background: rgb(96 115 119 / 67%);
+  color: #d3ddde;
+  cursor: not-allowed;
+}
+
+.office-hallway-individual .hallway-ai-action:disabled {
+  opacity: 1;
+}
+
+.office-hallway-individual .hallway-mobile-choices {
+  display: none;
+}
+
+@media (max-width: 700px) {
+  .office-hallway-individual {
+    height: min(72svh, 620px);
+    min-height: 430px;
+    aspect-ratio: auto;
+  }
+
+  .office-hallway-individual .office-hallway-image {
+    object-position: center;
+  }
+
+  .office-hallway-individual .hallway-back-individual {
+    top: 10px;
+    left: 10px;
+    min-width: 88px;
+    min-height: 38px;
+    font-size: 0.7rem;
+  }
+
+  .individual-perspective-indicator {
+    top: 10px;
+    right: 10px;
+    width: auto;
+    max-width: 67%;
+    min-height: 36px;
+    gap: 4px;
+    padding: 4px 7px;
+    font-size: 0.58rem;
+  }
+
+  .perspective-bubble {
+    width: 19px;
+    height: 18px;
+    font-size: 0.3rem;
+  }
+
+  .perspective-divider {
+    height: 20px;
+    margin: 0 2px;
+  }
+
+  .office-hallway-individual .hallway-hotspot {
+    width: 30%;
+    min-height: 43px;
+    padding: 4px 6px;
+  }
+
+  .office-hallway-individual .hallway-hotspot-copy strong {
+    font-size: 0.63rem;
+  }
+
+  .individual-chat-icon {
+    width: 24px;
+    height: 24px;
+    font-size: 0.5rem;
+  }
+
+  .office-hallway-individual .hallway-selection-ring {
+    width: 19%;
+    height: 5%;
+    border-width: 3px;
+  }
+
+  .office-hallway-individual .hallway-scene-caption {
+    bottom: 15%;
+    left: 3%;
+    width: 44%;
+    min-height: 12%;
+    padding: 8px;
+    gap: 6px;
+  }
+
+  .office-hallway-individual .hallway-caption-icon {
+    font-size: 1.1rem;
+  }
+
+  .office-hallway-individual .hallway-scene-caption strong {
+    font-size: 0.7rem;
+  }
+
+  .office-hallway-individual .hallway-scene-caption small {
+    font-size: 0.58rem;
+  }
+
+  .office-hallway-individual .hallway-action-bar {
+    right: 3%;
+    bottom: 2%;
+    left: 3%;
+    min-height: 12%;
+    grid-template-columns: 1fr 0.72fr;
+    gap: 6px;
+    padding: 6px;
+    border-radius: 13px;
+  }
+
+  .office-hallway-individual .hallway-action-bar button {
+    min-height: 40px;
+    padding: 4px;
+    font-size: 0.65rem;
+  }
+
+  .office-hallway-individual .hallway-ai-action {
+    display: none;
+  }
+
+  .office-hallway-individual .hallway-mobile-choices {
+    display: grid;
+    gap: 7px;
+    padding: 10px;
+    background: #083d43;
+  }
 
   .timer-copy strong {
     font-size: 0.9rem;
@@ -3571,5 +3903,39 @@ body {
   .walking-colleague {
     width: 33px;
     height: 40px;
+  }
+}
+
+/* Reference-mode controls must sit above the static example interface in the image. */
+.office-hallway-individual .hallway-hotspot {
+  z-index: 4;
+  width: clamp(150px, 17%, 250px);
+  background: #083d4d;
+}
+
+.office-hallway-individual .hallway-scene-caption {
+  z-index: 7;
+  background: #064642;
+}
+
+.office-hallway-individual .hallway-action-bar {
+  z-index: 8;
+  background: #063d41;
+}
+
+.individual-perspective-indicator {
+  z-index: 9;
+  width: 30%;
+  justify-content: center;
+  background: #06383d;
+}
+
+.hallway-back-individual {
+  z-index: 10;
+}
+
+@media (max-width: 700px) {
+  .individual-perspective-indicator {
+    width: auto;
   }
 }

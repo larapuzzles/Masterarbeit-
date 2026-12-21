@@ -1,6 +1,6 @@
 import { useState } from "react";
 import hallwayImage from "../assets/office-hallway.png";
-import individualHallwayImage from "../assets/individual-office-hallway.svg";
+import individualHallwayImage from "../assets/individual-hallway-example.png";
 
 type OfficeHallwayProps = {
   mode: "standard" | "individual";
@@ -51,30 +51,30 @@ const STANDARD_HOTSPOTS: HallwayHotspot[] = [
 const INDIVIDUAL_HOTSPOTS: HallwayHotspot[] = [
   {
     id: "hall",
-    title: "Alex",
-    subtitle: "Kollege · an der Kaffeemaschine",
-    left: "25%",
-    top: "22%",
-    ringLeft: "31%",
-    ringTop: "76%",
+    title: "Kaffee-Ecke",
+    subtitle: "Alex · Kollege an der Kaffeemaschine",
+    left: "22.7%",
+    top: "17.8%",
+    ringLeft: "21%",
+    ringTop: "73.5%",
   },
   {
     id: "meeting",
-    title: "Noa",
-    subtitle: "Kollegin · im Meetingraum",
-    left: "55%",
-    top: "24%",
-    ringLeft: "53%",
-    ringTop: "54%",
+    title: "Meetingraum",
+    subtitle: "Noa · Kollegin im Gespräch",
+    left: "91%",
+    top: "23%",
+    ringLeft: "89%",
+    ringTop: "57%",
   },
   {
-    id: "office",
-    title: "Sam",
-    subtitle: "Kollege · im Flur",
-    left: "84%",
-    top: "30%",
-    ringLeft: "83%",
-    ringTop: "79%",
+    id: "workspace",
+    title: "Büroflur",
+    subtitle: "Sam · Kollege auf dem Weg zum Meeting",
+    left: "58%",
+    top: "23.5%",
+    ringLeft: "59%",
+    ringTop: "54%",
   },
 ];
 
@@ -92,21 +92,41 @@ export default function OfficeHallway({ mode, onInteract, onBack }: OfficeHallwa
   return (
     <section
       className={`office-hallway office-hallway-${mode}`}
-      aria-label={mode === "standard" ? "Büroflur mit Führungssituationen" : "Büroflur mit Kolleg*innen"}
+      aria-label={mode === "standard" ? "Büroflur mit Führungssituationen" : "Individueller Führungsfall im Büro"}
     >
       <img
         className="office-hallway-image"
         src={mode === "standard" ? hallwayImage : individualHallwayImage}
         alt=""
       />
-      <button className="hallway-back-button" onClick={onBack}>
+      <button className={`hallway-back-button${mode === "individual" ? " hallway-back-individual" : ""}`} onClick={onBack}>
         <span aria-hidden="true">←</span> Zurück
       </button>
+
+      {mode === "individual" && (
+        <div
+          className="individual-perspective-indicator"
+          aria-label={`Perspektiven: ${selectedIndex + 1} von ${hotspots.length}`}
+        >
+          {hotspots.map((spot, index) => (
+            <span
+              className={`perspective-bubble${selectedIndex === index ? " perspective-active" : ""}`}
+              key={`perspective-${spot.id}`}
+              aria-hidden="true"
+            >
+              •••
+            </span>
+          ))}
+          <span className="perspective-divider" />
+          <span>Perspektiven: <b>{selectedIndex + 1} von {hotspots.length}</b></span>
+        </div>
+      )}
 
       <div className="hallway-hotspots" aria-label="Orte und Begegnungen">
         {hotspots.map((spot) => (
           <div className="hallway-hotspot-wrap" key={spot.id}>
-            {selectedId === spot.id && (
+            {selectedId === spot.id &&
+              (mode === "standard" || spot.id !== "hall") && (
               <span
                 className="hallway-selection-ring"
                 style={{ left: spot.ringLeft, top: spot.ringTop }}
@@ -126,12 +146,9 @@ export default function OfficeHallway({ mode, onInteract, onBack }: OfficeHallwa
             >
               {mode === "individual" && (
                 <>
-                  <span className="hallway-colleague-avatar" aria-hidden="true">
-                    {spot.title.slice(0, 1)}
-                  </span>
+                  <span className="individual-chat-icon" aria-hidden="true">•••</span>
                   <span className="hallway-hotspot-copy">
                     <strong>{spot.title}</strong>
-                    <small>{spot.subtitle}</small>
                   </span>
                 </>
               )}
@@ -141,22 +158,33 @@ export default function OfficeHallway({ mode, onInteract, onBack }: OfficeHallwa
       </div>
 
       <div className="hallway-scene-caption" aria-live="polite">
-        <span className="hallway-caption-icon" aria-hidden="true">⌖</span>
+        <span className="hallway-caption-icon" aria-hidden="true">
+          {mode === "individual" ? "▱" : "⌖"}
+        </span>
         <span>
-          <strong>{selected.title}</strong>
-          <small>{selected.subtitle}</small>
+          <strong>{mode === "individual" ? "Mein Führungsfall" : selected.title}</strong>
+          <small>
+            {mode === "individual"
+              ? "Ein Teammitglied hält wiederholt vereinbarte Termine nicht ein."
+              : selected.subtitle}
+          </small>
         </span>
       </div>
 
       <div className="hallway-action-bar">
         <button className="hallway-primary-action" onClick={() => onInteract(selected.id)}>
-          {mode === "standard" ? "Situation bearbeiten" : `Mit ${selected.title} sprechen`}
+          {mode === "standard" ? "Situation bearbeiten" : "Gespräch beginnen"}
           <span aria-hidden="true">→</span>
         </button>
         <button className="hallway-secondary-action" onClick={continueAlongHallway}>
           Weitergehen
           <span aria-hidden="true">→</span>
         </button>
+        {mode === "individual" && (
+          <button className="hallway-ai-action" disabled title="In einer späteren Version verfügbar">
+            <span aria-hidden="true">▣</span> Mit KI reflektieren
+          </button>
+        )}
       </div>
 
       <div className="hallway-mobile-choices" aria-label="Begegnung auswählen">
