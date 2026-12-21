@@ -239,15 +239,7 @@ export default function WalkingMap({ mode, onInteract }: WalkingMapProps) {
         ))}
 
         {PLACES.filter((place) => mode === "individual" && place.colleague).map((place) => (
-          <div
-            className="walking-colleague"
-            key={`colleague-${place.id}`}
-            style={{ left: `${place.x}%`, top: `${place.y}%` }}
-            aria-hidden="true"
-          >
-            {place.colleague?.initials}
-          </div>
-        ))}
+          walking-colleague
 
         <div
           className={`walking-player${isMoving ? " walking-player-moving" : ""}`}
