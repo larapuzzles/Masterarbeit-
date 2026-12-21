@@ -1,9 +1,11 @@
 import { useState } from "react";
 import hallwayImage from "../assets/office-hallway.png";
+import individualHallwayImage from "../assets/individual-office-hallway.svg";
 
 type OfficeHallwayProps = {
   mode: "standard" | "individual";
   onInteract: (placeId: string) => void;
+  onBack: () => void;
 };
 
 type HallwayHotspot = {
@@ -12,6 +14,8 @@ type HallwayHotspot = {
   subtitle: string;
   left: string;
   top: string;
+  ringLeft: string;
+  ringTop: string;
 };
 
 const STANDARD_HOTSPOTS: HallwayHotspot[] = [
@@ -21,6 +25,8 @@ const STANDARD_HOTSPOTS: HallwayHotspot[] = [
     subtitle: "Zwei Kolleg*innen geraten aneinander",
     left: "21%",
     top: "18%",
+    ringLeft: "21%",
+    ringTop: "71%",
   },
   {
     id: "feedback",
@@ -28,6 +34,8 @@ const STANDARD_HOTSPOTS: HallwayHotspot[] = [
     subtitle: "Ein Gespräch steht an",
     left: "63%",
     top: "20%",
+    ringLeft: "63%",
+    ringTop: "48%",
   },
   {
     id: "workspace",
@@ -35,6 +43,8 @@ const STANDARD_HOTSPOTS: HallwayHotspot[] = [
     subtitle: "Ein Teammitglied braucht Unterstützung",
     left: "89%",
     top: "27%",
+    ringLeft: "89%",
+    ringTop: "60%",
   },
 ];
 
@@ -42,27 +52,33 @@ const INDIVIDUAL_HOTSPOTS: HallwayHotspot[] = [
   {
     id: "hall",
     title: "Alex",
-    subtitle: "Teamkoordination · Kaffeeküche",
-    left: "21%",
-    top: "18%",
+    subtitle: "Kollege · an der Kaffeemaschine",
+    left: "25%",
+    top: "22%",
+    ringLeft: "31%",
+    ringTop: "76%",
   },
   {
     id: "meeting",
     title: "Noa",
-    subtitle: "Fachexpertise · Meetingraum",
-    left: "63%",
-    top: "20%",
+    subtitle: "Kollegin · im Meetingraum",
+    left: "55%",
+    top: "24%",
+    ringLeft: "53%",
+    ringTop: "54%",
   },
   {
     id: "office",
     title: "Sam",
-    subtitle: "Projektleitung · Büro",
-    left: "89%",
-    top: "27%",
+    subtitle: "Kollege · im Flur",
+    left: "84%",
+    top: "30%",
+    ringLeft: "83%",
+    ringTop: "79%",
   },
 ];
 
-export default function OfficeHallway({ mode, onInteract }: OfficeHallwayProps) {
+export default function OfficeHallway({ mode, onInteract, onBack }: OfficeHallwayProps) {
   const hotspots = mode === "standard" ? STANDARD_HOTSPOTS : INDIVIDUAL_HOTSPOTS;
   const [selectedId, setSelectedId] = useState(hotspots[0].id);
   const selectedIndex = Math.max(0, hotspots.findIndex((spot) => spot.id === selectedId));
@@ -78,34 +94,49 @@ export default function OfficeHallway({ mode, onInteract }: OfficeHallwayProps) 
       className={`office-hallway office-hallway-${mode}`}
       aria-label={mode === "standard" ? "Büroflur mit Führungssituationen" : "Büroflur mit Kolleg*innen"}
     >
-      <img className="office-hallway-image" src={hallwayImage} alt="" />
+      <img
+        className="office-hallway-image"
+        src={mode === "standard" ? hallwayImage : individualHallwayImage}
+        alt=""
+      />
+      <button className="hallway-back-button" onClick={onBack}>
+        <span aria-hidden="true">←</span> Zurück
+      </button>
 
       <div className="hallway-hotspots" aria-label="Orte und Begegnungen">
         {hotspots.map((spot) => (
-          <button
-            className={`hallway-hotspot${selectedId === spot.id ? " hallway-hotspot-selected" : ""}`}
-            key={spot.id}
-            style={{ left: spot.left, top: spot.top }}
-            onClick={() => setSelectedId(spot.id)}
-            aria-pressed={selectedId === spot.id}
-            aria-label={
-              mode === "standard"
-                ? `${spot.title}: ${spot.subtitle}`
-                : `Mit ${spot.title} sprechen. ${spot.subtitle}`
-            }
-          >
-            {mode === "individual" && (
-              <>
-                <span className="hallway-colleague-avatar" aria-hidden="true">
-                  {spot.title.slice(0, 1)}
-                </span>
-                <span className="hallway-hotspot-copy">
-                  <strong>{spot.title}</strong>
-                  <small>{spot.subtitle}</small>
-                </span>
-              </>
+          <div className="hallway-hotspot-wrap" key={spot.id}>
+            {selectedId === spot.id && (
+              <span
+                className="hallway-selection-ring"
+                style={{ left: spot.ringLeft, top: spot.ringTop }}
+                aria-hidden="true"
+              />
             )}
-          </button>
+            <button
+              className={`hallway-hotspot${selectedId === spot.id ? " hallway-hotspot-selected" : ""}`}
+              style={{ left: spot.left, top: spot.top }}
+              onClick={() => setSelectedId(spot.id)}
+              aria-pressed={selectedId === spot.id}
+              aria-label={
+                mode === "standard"
+                  ? `${spot.title}: ${spot.subtitle}`
+                  : `Mit ${spot.title} sprechen. ${spot.subtitle}`
+              }
+            >
+              {mode === "individual" && (
+                <>
+                  <span className="hallway-colleague-avatar" aria-hidden="true">
+                    {spot.title.slice(0, 1)}
+                  </span>
+                  <span className="hallway-hotspot-copy">
+                    <strong>{spot.title}</strong>
+                    <small>{spot.subtitle}</small>
+                  </span>
+                </>
+              )}
+            </button>
+          </div>
         ))}
       </div>
 

@@ -2500,6 +2500,272 @@ body {
   .walking-room-detail {
     font-size: 0.53rem;
   }
+}
+
+/* Clear mode choice and recognizable real-world hallway interactions. */
+.mode-choices {
+  gap: 16px;
+}
+
+.mode-card {
+  position: relative;
+  min-height: 250px;
+  overflow: hidden;
+  padding: 21px;
+  border: 1px solid #d5e0e9;
+  border-radius: 14px;
+  box-shadow: 0 10px 28px rgb(9 43 73 / 8%);
+}
+
+.standard-card {
+  background: linear-gradient(145deg, #f8fbff 0%, #e8f3fa 100%);
+}
+
+.individual-card {
+  background: linear-gradient(145deg, #f7fcf8 0%, #e6f4ec 100%);
+}
+
+.mode-card:first-child,
+.mode-card:last-child {
+  border-top: 1px solid #d5e0e9;
+}
+
+.standard-card::after,
+.individual-card::after {
+  position: absolute;
+  right: -24px;
+  bottom: -34px;
+  width: 130px;
+  height: 130px;
+  border-radius: 50%;
+  content: "";
+  pointer-events: none;
+}
+
+.standard-card::after {
+  background: rgb(36 131 190 / 9%);
+}
+
+.individual-card::after {
+  background: rgb(39 151 105 / 10%);
+}
+
+.mode-card-icon {
+  display: grid;
+  width: 48px;
+  height: 48px;
+  flex: 0 0 auto;
+  place-items: center;
+  margin-bottom: 15px;
+  border-radius: 13px;
+}
+
+.mode-card-icon svg {
+  width: 30px;
+  height: 30px;
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 2.4;
+}
+
+.standard-card .mode-card-icon {
+  background: #d7eafa;
+  color: #176ea8;
+}
+
+.individual-card .mode-card-icon {
+  background: #d9efe1;
+  color: #267c56;
+}
+
+.mode-card .mode-index {
+  margin-bottom: 7px;
+}
+
+.mode-card strong {
+  font-size: 1.15rem;
+}
+
+.mode-card .mode-description {
+  color: #496276;
+  font-size: 0.84rem;
+  line-height: 1.52;
+}
+
+.mode-feature {
+  margin-top: 11px;
+  padding: 6px 9px;
+  border-radius: 99px;
+  font-size: 0.68rem;
+  font-weight: 750;
+}
+
+.standard-card .mode-feature {
+  background: #dcecf7;
+  color: #185e8a;
+}
+
+.individual-card .mode-feature {
+  background: #dcefe4;
+  color: #286947;
+}
+
+.mode-card .card-link {
+  position: relative;
+  z-index: 1;
+  margin-top: auto;
+}
+
+.hallway-back-button {
+  position: absolute;
+  z-index: 9;
+  top: 17px;
+  right: 20px;
+  display: inline-flex;
+  min-width: 112px;
+  min-height: 44px;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 8px 14px;
+  border: 1px solid rgb(255 255 255 / 54%);
+  border-radius: 9px;
+  background: rgb(8 39 63 / 88%);
+  box-shadow: 0 4px 12px rgb(0 20 35 / 25%);
+  color: #fff;
+  font-size: 0.85rem;
+  font-weight: 750;
+  cursor: pointer;
+  backdrop-filter: blur(7px);
+}
+
+.hallway-back-button:hover {
+  background: rgb(15 71 103 / 96%);
+}
+
+.hallway-hotspot-wrap {
+  display: contents;
+}
+
+.hallway-selection-ring {
+  position: absolute;
+  z-index: 3;
+  width: clamp(95px, 12%, 190px);
+  height: clamp(22px, 3.2%, 42px);
+  transform: translate(-50%, -50%);
+  border: 4px solid #13a5ff;
+  border-radius: 50%;
+  background: rgb(16 149 231 / 10%);
+  box-shadow:
+    0 0 0 3px rgb(255 255 255 / 85%),
+    0 0 14px 5px rgb(0 148 255 / 74%),
+    inset 0 0 10px rgb(0 153 255 / 36%);
+  animation: selected-ring-pulse 1.8s ease-in-out infinite;
+  pointer-events: none;
+}
+
+@keyframes selected-ring-pulse {
+  0%,
+  100% {
+    box-shadow:
+      0 0 0 3px rgb(255 255 255 / 82%),
+      0 0 12px 4px rgb(0 148 255 / 66%),
+      inset 0 0 9px rgb(0 153 255 / 34%);
+  }
+  50% {
+    box-shadow:
+      0 0 0 4px rgb(255 255 255 / 94%),
+      0 0 20px 8px rgb(0 148 255 / 92%),
+      inset 0 0 15px rgb(0 153 255 / 48%);
+  }
+}
+
+.office-hallway-individual .office-hallway-image {
+  object-position: center;
+}
+
+.office-hallway-individual .hallway-hotspot {
+  width: clamp(176px, 23%, 320px);
+  min-height: 58px;
+  padding: 8px 13px;
+  border-color: rgb(255 255 255 / 62%);
+  background: linear-gradient(110deg, rgb(8 42 67 / 96%), rgb(15 76 101 / 93%));
+  box-shadow: 0 5px 16px rgb(0 26 44 / 30%);
+}
+
+.office-hallway-individual .hallway-hotspot:hover,
+.office-hallway-individual .hallway-hotspot-selected {
+  border-color: #5bd0ff;
+  box-shadow: 0 0 0 3px rgb(21 157 226 / 35%), 0 5px 18px rgb(0 26 44 / 35%);
+}
+
+.office-hallway-individual .hallway-colleague-avatar {
+  width: 38px;
+  height: 38px;
+  border-color: white;
+  background: linear-gradient(145deg, #f0dfc8, #c0d7db);
+  color: #113d55;
+}
+
+.office-hallway-individual .hallway-hotspot-copy strong {
+  color: white;
+  font-size: 0.9rem;
+}
+
+.office-hallway-individual .hallway-hotspot-copy small {
+  color: #d8eaf0;
+  font-size: 0.68rem;
+}
+
+.office-hallway-individual .hallway-scene-caption {
+  border-color: rgb(75 177 204 / 56%);
+  background: rgb(7 53 73 / 90%);
+}
+
+@media (max-width: 700px) {
+  .hallway-back-button {
+    top: 10px;
+    right: 10px;
+    min-width: 88px;
+    min-height: 40px;
+    padding: 7px 10px;
+    font-size: 0.76rem;
+  }
+
+  .hallway-selection-ring {
+    width: 14%;
+    height: 3.2%;
+    border-width: 3px;
+  }
+
+  .office-hallway-individual .hallway-hotspot {
+    width: 28%;
+    min-height: 44px;
+    gap: 5px;
+    padding: 5px;
+  }
+
+  .office-hallway-individual .hallway-colleague-avatar {
+    width: 27px;
+    height: 27px;
+    font-size: 0.7rem;
+  }
+
+  .office-hallway-individual .hallway-hotspot-copy strong {
+    font-size: 0.67rem;
+  }
+
+  .office-hallway-individual .hallway-hotspot-copy small {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hallway-selection-ring {
+    animation: none;
+  }
 
   .timer-copy strong {
     font-size: 0.9rem;

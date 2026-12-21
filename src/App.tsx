@@ -597,16 +597,33 @@ export default function App() {
 
             <div className="mode-choices">
               <button className="mode-card standard-card" onClick={() => startMode("standard")}>
+                <span className="mode-card-icon" aria-hidden="true">
+                  <svg viewBox="0 0 48 48">
+                    <path d="M5 38 22 9l8 13 5-8 9 24H5Z" />
+                    <path d="m14 38 10-17 10 17" />
+                    <circle cx="35" cy="13" r="3" />
+                  </svg>
+                </span>
                 <span className="mode-index">01 / STANDARD</span>
                 <strong>Vorgegebene Fälle</strong>
-                <span>Erkunde das Unternehmen und entdecke Situationen aus dem Führungsalltag.</span>
-                <span className="card-link">Unternehmen betreten <b>→</b></span>
+                <span className="mode-description">Erkunde den Unternehmenscampus und meistere sechs vorbereitete Führungssituationen.</span>
+                <span className="mode-feature">6 Missionen · klare Lernziele</span>
+                <span className="card-link">Missionskarte öffnen <b>→</b></span>
               </button>
 
               <button className="mode-card individual-card" onClick={() => startMode("individual")}>
+                <span className="mode-card-icon" aria-hidden="true">
+                  <svg viewBox="0 0 48 48">
+                    <circle cx="17" cy="16" r="7" />
+                    <circle cx="33" cy="18" r="6" />
+                    <path d="M4 39c0-9 5-14 13-14s13 5 13 14M26 29c7-4 17 1 18 10" />
+                    <path d="M15 16h.1m4 0h.1m12 2h.1m4 0h.1" />
+                  </svg>
+                </span>
                 <span className="mode-index">02 / INDIVIDUELL</span>
-                <strong>Eigene Situation</strong>
-                <span>Triff Kolleg*innen und bringe einen anonymisierten Fall ins Gespräch ein.</span>
+                <strong>Kollegiale Beratung</strong>
+                <span className="mode-description">Sprich mit Kolleg*innen an der Kaffeemaschine, im Meetingraum oder auf dem Flur.</span>
+                <span className="mode-feature">Eigener Fall · vertrauliche Reflexion</span>
                 <span className="card-link">Kolleg*innen treffen <b>→</b></span>
               </button>
             </div>
@@ -633,7 +650,7 @@ export default function App() {
       {(screen === "map" || screen === "conversation") && (
         <section className="game-layout hallway-layout">
           <div className="main-column">
-            <OfficeHallway mode={mode} onInteract={interactWithPlace} />
+            <OfficeHallway mode={mode} onInteract={interactWithPlace} onBack={goHome} />
 
             {screen === "conversation" && contact && (
               <div className="conversation-panel" role="dialog" aria-labelledby="conversation-title">
