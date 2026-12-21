@@ -238,18 +238,36 @@ export default function WalkingMap({ mode, onInteract }: WalkingMapProps) {
           </button>
         ))}
 
-        {PLACES.filter((place) => mode === "individual" && place.colleague).map((place) => (
-          walking-colleague
-
-        <div
-          className={`walking-player${isMoving ? " walking-player-moving" : ""}`}
-          style={{ left: `${position.x}%`, top: `${position.y}%` }}
-          aria-label="Deine Spielfigur"
-        >
-          <span className="player-head" />
-          <span className="player-body" />
-          <span className="player-legs" />
-          <span className="player-name">DU</span>
+          {PLACES.filter((place) => mode === "individual" && place.colleague).map((place) => (
+          <div
+            className={`walking-colleague walking-colleague-${place.colleague?.initials.toLowerCase()}`}
+            key={`colleague-${place.id}`}
+            style={{ left: `${place.x}%`, top: `${place.y}%` }}
+            aria-label={`${place.colleague?.name} wartet hier`}
+          >
+            <svg viewBox="0 0 64 64" aria-hidden="true">
+              <path d="M5 68c1-17 11-25 27-25s26 8 27 25" className="portrait-clothes" />
+              <path d="M27 39h10v12H27z" className="portrait-neck" />
+              <ellipse cx="20" cy="31" rx="4" ry="6" className="portrait-skin" />
+              <ellipse cx="44" cy="31" rx="4" ry="6" className="portrait-skin" />
+              <ellipse cx="32" cy="29" rx="14" ry="18" className="portrait-skin" />
+              <path
+                d={
+                  place.colleague?.initials === "A"
+                    ? "M13 29c-2-14 7-23 21-23s23 10 21 24l-5-4-2 17-6-8H24l-8 8-1-17z"
+                    : place.colleague?.initials === "N"
+                      ? "M15 30c0-14 7-22 19-22s19 8 19 22l-3 23-8-7H26l-8 7z"
+                      : "M16 28c0-12 8-20 18-20 12 0 19 9 18 21l-5-7c-8 3-17 3-26 0l-5 6z"
+                }
+                className="portrait-hair"
+              />
+              <path d="M25 29h3M36 29h3" className="portrait-eyes" />
+              <path d="M32 30l-2 6 3 1" className="portrait-nose" />
+              <path d="M28 39q4 3 8 0" className="portrait-mouth" />
+              <path d="M23 47l9 8 9-8" className="portrait-collar" />
+            </svg>
+          </div>
+        ))}
         </div>
 
         <div className="map-position-label" aria-live="polite">
