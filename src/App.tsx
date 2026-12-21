@@ -210,14 +210,6 @@ const individualOptions: Option[] = [
   },
 ];
 
-const emptyForm = {
-  roles: "",
-  challenge: "",
-  precedingEvents: "",
-  decision: "",
-  uncertainty: "",
-  goal: "",
-};
 
 export default function App() {
   const [screen, setScreen] = useState<Screen>("home");
