@@ -2792,6 +2792,343 @@ body {
   }
 }
 
+.app-shell-hallway {
+  width: 100%;
+  min-height: 100vh;
+  padding: 0;
+  background: #102b41;
+}
+
+.app-shell-hallway > .topbar,
+.app-shell-hallway > .site-footer {
+  display: none;
+}
+
+.hallway-layout {
+  display: block;
+  width: 100%;
+  padding: 0;
+}
+
+.hallway-layout .main-column {
+  width: 100%;
+}
+
+.hallway-layout .strategy-panel {
+  display: none;
+}
+
+.office-hallway {
+  position: relative;
+  width: 100%;
+  min-height: 620px;
+  overflow: hidden;
+  aspect-ratio: 3 / 2;
+  background: #18374e;
+}
+
+.office-hallway-image {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+}
+
+.hallway-hotspots {
+  position: absolute;
+  inset: 0;
+}
+
+.hallway-hotspot {
+  position: absolute;
+  z-index: 3;
+  display: block;
+  width: clamp(150px, 19.5%, 300px);
+  height: clamp(45px, 7.3%, 74px);
+  transform: translate(-50%, -50%);
+  border: 2px solid transparent;
+  border-radius: 18px;
+  background: transparent;
+  cursor: pointer;
+}
+
+.hallway-hotspot:hover,
+.hallway-hotspot-selected:focus-visible {
+  border-color: #7ddcff;
+  box-shadow: 0 0 0 3px rgb(22 145 220 / 30%), 0 0 22px rgb(74 193 255 / 48%);
+}
+
+.hallway-hotspot:focus-visible {
+  outline: 3px solid white;
+  outline-offset: 3px;
+}
+
+.office-hallway-individual .hallway-hotspot {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  width: clamp(185px, 22%, 320px);
+  min-height: 55px;
+  height: auto;
+  padding: 7px 12px;
+  border: 1px solid rgb(255 255 255 / 45%);
+  border-radius: 14px;
+  background: linear-gradient(110deg, rgb(8 42 67 / 97%), rgb(15 76 101 / 96%));
+  box-shadow: 0 5px 16px rgb(0 26 44 / 30%);
+  text-align: left;
+}
+
+.office-hallway-individual .hallway-hotspot-selected {
+  border-color: #79d4ef;
+  box-shadow: 0 0 0 3px rgb(43 169 213 / 35%), 0 5px 18px rgb(0 26 44 / 35%);
+}
+
+.hallway-colleague-avatar {
+  display: grid;
+  width: 34px;
+  height: 34px;
+  flex: 0 0 auto;
+  place-items: center;
+  border: 2px solid rgb(255 255 255 / 85%);
+  border-radius: 50%;
+  background: #d7e9ef;
+  color: #0c4665;
+  font-size: 0.9rem;
+  font-weight: 800;
+}
+
+.hallway-hotspot-copy {
+  display: grid;
+  gap: 2px;
+  color: white;
+}
+
+.hallway-hotspot-copy strong {
+  font-size: 0.9rem;
+}
+
+.hallway-hotspot-copy small {
+  color: #d5e8f0;
+  font-size: 0.67rem;
+}
+
+.hallway-scene-caption {
+  position: absolute;
+  z-index: 5;
+  bottom: 14%;
+  left: 3.2%;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  max-width: 32%;
+  padding: 10px 14px;
+  border: 1px solid rgb(255 255 255 / 19%);
+  border-radius: 10px;
+  background: rgb(8 36 59 / 86%);
+  color: white;
+  box-shadow: 0 5px 16px rgb(0 25 43 / 25%);
+}
+
+.hallway-caption-icon {
+  color: #48c2ea;
+  font-size: 1.4rem;
+}
+
+.hallway-scene-caption > span:last-child {
+  display: grid;
+  gap: 2px;
+}
+
+.hallway-scene-caption strong {
+  font-size: 0.84rem;
+}
+
+.hallway-scene-caption small {
+  color: #d6e5ec;
+  font-size: 0.65rem;
+  line-height: 1.35;
+}
+
+.hallway-action-bar {
+  position: absolute;
+  z-index: 6;
+  right: 21%;
+  bottom: 2.7%;
+  left: 21%;
+  display: grid;
+  min-height: 10.7%;
+  grid-template-columns: 1fr 1fr;
+  gap: 3%;
+  padding: 1.4% 4%;
+  border: 1px solid rgb(93 180 222 / 65%);
+  border-radius: 18px;
+  background: linear-gradient(110deg, rgb(7 42 68 / 97%), rgb(9 50 79 / 96%));
+  box-shadow: 0 8px 24px rgb(0 24 43 / 35%);
+}
+
+.hallway-action-bar button {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  border: 1px solid #9fc6d6;
+  border-radius: 11px;
+  color: #fff;
+  font-size: clamp(0.78rem, 1.55vw, 1.25rem);
+  font-weight: 750;
+  cursor: pointer;
+}
+
+.hallway-primary-action {
+  background: linear-gradient(100deg, #0879ce, #0872c1);
+}
+
+.hallway-primary-action:hover {
+  background: linear-gradient(100deg, #0b8bea, #087bcf);
+}
+
+.hallway-secondary-action {
+  background: rgb(19 53 77 / 90%);
+}
+
+.hallway-secondary-action:hover {
+  background: rgb(34 79 105 / 96%);
+}
+
+.hallway-action-bar button span {
+  font-size: 1.5em;
+  font-weight: 400;
+}
+
+.hallway-mobile-choices {
+  display: none;
+}
+
+.app-shell-hallway .conversation-panel {
+  position: fixed;
+  z-index: 10;
+  right: 24px;
+  bottom: 22%;
+  width: min(440px, calc(100% - 48px));
+  margin: 0;
+  border: 1px solid rgb(255 255 255 / 60%);
+  box-shadow: 0 16px 55px rgb(0 22 39 / 38%);
+}
+
+@media (max-width: 700px) {
+  .office-hallway {
+    min-height: 0;
+    height: min(73svh, 620px);
+    aspect-ratio: auto;
+  }
+
+  .office-hallway-image {
+    object-position: center center;
+  }
+
+  .hallway-hotspot {
+    width: 22%;
+    height: 7%;
+    border-radius: 12px;
+  }
+
+  .office-hallway-individual .hallway-hotspot {
+    width: 27%;
+    min-height: 42px;
+    gap: 5px;
+    padding: 4px;
+  }
+
+  .hallway-colleague-avatar {
+    width: 25px;
+    height: 25px;
+    font-size: 0.68rem;
+  }
+
+  .hallway-hotspot-copy strong {
+    font-size: 0.69rem;
+  }
+
+  .hallway-hotspot-copy small {
+    display: none;
+  }
+
+  .hallway-scene-caption {
+    bottom: 14%;
+    left: 3%;
+    max-width: 42%;
+    padding: 7px 9px;
+  }
+
+  .hallway-scene-caption strong {
+    font-size: 0.7rem;
+  }
+
+  .hallway-scene-caption small {
+    font-size: 0.58rem;
+  }
+
+  .hallway-action-bar {
+    right: 4%;
+    bottom: 2%;
+    left: 4%;
+    min-height: 11%;
+    gap: 8px;
+    padding: 7px;
+    border-radius: 12px;
+  }
+
+  .hallway-action-bar button {
+    gap: 5px;
+    padding: 4px;
+    border-radius: 8px;
+    font-size: 0.7rem;
+  }
+
+  .hallway-mobile-choices {
+    display: grid;
+    gap: 8px;
+    padding: 12px;
+    background: #edf2f7;
+  }
+
+  .hallway-mobile-choices button {
+    display: grid;
+    min-height: 54px;
+    gap: 3px;
+    padding: 9px 12px;
+    border: 1px solid #d5e0e8;
+    border-radius: 8px;
+    background: white;
+    color: #12334d;
+    text-align: left;
+  }
+
+  .hallway-mobile-choices button.mobile-choice-selected {
+    border-color: #1181bd;
+    background: #edf8ff;
+    box-shadow: inset 3px 0 #1181bd;
+  }
+
+  .hallway-mobile-choices span {
+    color: #5c7180;
+    font-size: 0.7rem;
+  }
+
+  .app-shell-hallway .conversation-panel {
+    right: 12px;
+    bottom: 12px;
+    left: 12px;
+    width: auto;
+    max-height: 70svh;
+    overflow: auto;
+  }
+}
+
 /* Final campus-map layer overrides keep the map illustrated rather than grid-like. */
 .walking-map {
   min-height: 570px;

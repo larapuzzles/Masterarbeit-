@@ -1,5 +1,5 @@
 import { useEffect, useState, type FormEvent } from "react";
-import WalkingMap from "./components/WalkingMap";
+import OfficeHallway from "./components/OfficeHallway";
 import { GAME_CONFIG } from "./data/gameConfig";
 import "./App.css";
 
@@ -53,6 +53,38 @@ const STANDARD_PLACE_NAMES: Record<string, string> = {
 };
 
 const STANDARD_CASES: LeadershipCase[] = [
+  {
+    id: "feedback-conversation",
+    title: "Schwieriges Feedbackgespräch",
+    location: "Büroflur",
+    situation:
+      "Ein langjähriges Teammitglied zeigt seit mehreren Wochen nachlassende Leistung, kommt wiederholt zu spät und beteiligt sich kaum noch an Teambesprechungen. Andere im Team übernehmen zusätzliche Aufgaben. Die Ursache ist unklar.",
+    roles: "Führungskraft, erfahrenes Teammitglied, Team",
+    challenge: "Konkrete Beobachtungen ansprechen und gleichzeitig die Perspektive des Teammitglieds verstehen.",
+    options: [
+      {
+        label: "Versäumnisse direkt aufzählen und sofortige Verbesserung verlangen",
+        impact:
+          "Die Erwartungen werden sehr deutlich. Der direkte Einstieg kann Orientierung geben, zugleich aber dazu führen, dass sich das Teammitglied zunächst rechtfertigt.",
+        reflection: "Wie kannst du Klarheit schaffen und trotzdem erfahren, was hinter der Veränderung steckt?",
+        changes: { results: 2, trust: -1, safety: -1 },
+      },
+      {
+        label: "Beobachtungen und Teamwirkung schildern und nach der Sicht fragen",
+        impact:
+          "Das Gespräch verbindet konkrete Erwartungen mit einer offenen Frage. So können Auswirkungen benannt werden, ohne die Ursache vorwegzunehmen.",
+        reflection: "Welche Annahme über die Situation möchtest du im Gespräch überprüfen?",
+        changes: { trust: 2, safety: 2, results: 1 },
+      },
+      {
+        label: "Zunächst nach der persönlichen Situation fragen",
+        impact:
+          "Ein fürsorglicher Einstieg kann Vertrauen fördern. Achte darauf, anschließend auch Arbeitsanforderungen und Teamwirkung klar zu besprechen.",
+        reflection: "Wie hältst du die Balance zwischen Verständnis und Verbindlichkeit?",
+        changes: { trust: 2, safety: 1, results: -1 },
+      },
+    ],
+  },
   {
     id: "hall-conflict",
     title: "Streit auf dem Flur",
@@ -436,6 +468,12 @@ export default function App() {
 
   function interactWithPlace(placeId: string) {
     if (mode === "standard") {
+      if (placeId === "feedback") {
+        const feedbackCase = STANDARD_CASES.find((item) => item.id === "feedback-conversation");
+        if (feedbackCase) enterStandardCase(feedbackCase);
+        return;
+      }
+
       const location = STANDARD_PLACE_NAMES[placeId];
       const scenario = STANDARD_CASES.find((item) => item.location === location);
 
@@ -532,7 +570,7 @@ export default function App() {
     .padStart(2, "0")}:${(timeLeft % 60).toString().padStart(2, "0")}`;
 
   return (
-    <main className="app-shell">
+    <main className={`app-shell${screen === "map" || screen === "conversation" ? " app-shell-hallway" : ""}`}>
       <header className="topbar">
         <button className="brand" onClick={goHome} aria-label="Zur Startseite">
           <span className="brand-mark">L</span>
@@ -593,33 +631,9 @@ export default function App() {
       )}
 
       {(screen === "map" || screen === "conversation") && (
-        <section className="game-layout">
+        <section className="game-layout hallway-layout">
           <div className="main-column">
-            <div className="section-title">
-              <div>
-                <p className="eyebrow">
-                  {mode === "standard" ? "KAPITEL 01 · ALLTAG" : "KAPITEL 01 · BEGEGNUNGEN"}
-                </p>
-                <h1>{mode === "standard" ? "Unternehmenscampus" : "Kolleg*innen treffen"}</h1>
-              </div>
-              <button className="quiet-button" onClick={goHome}>Modus wechseln</button>
-            </div>
-
-            <div className="map-instructions">
-              <span className="instruction-icon">↗</span>
-              <div>
-                <strong>
-                  {mode === "standard"
-                    ? "Erkunde den Campus und gehe zu einer Situation."
-                    : "Gehe zu einem Gesprächsort und triff eine*n Kolleg*in."}
-                </strong>
-                <span>
-                  Nutze WASD, Pfeiltasten, das Touch-Steuerkreuz oder klicke auf der Karte.
-                </span>
-              </div>
-            </div>
-
-            <WalkingMap mode={mode} onInteract={interactWithPlace} />
+            <OfficeHallway mode={mode} onInteract={interactWithPlace} />
 
             {screen === "conversation" && contact && (
               <div className="conversation-panel" role="dialog" aria-labelledby="conversation-title">
