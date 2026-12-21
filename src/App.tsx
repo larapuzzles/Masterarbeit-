@@ -1,8 +1,8 @@
 import { useState, type FormEvent } from "react";
 import WalkingMap from "./components/WalkingMap";
+import "./App.css";
 
 type StatName = "trust" | "motivation" | "results" | "safety";
-
 type Stats = Record<StatName, number>;
 
 type DecisionOption = {
@@ -42,14 +42,14 @@ const INITIAL_STATS: Stats = {
   safety: 60,
 };
 
-const PLACES = [
-  { id: "hall", name: "Flur", detail: "Begegnungen im Arbeitsalltag" },
-  { id: "entrance", name: "Eingang", detail: "Ankommen und Arbeitsbeginn" },
-  { id: "meeting", name: "Meetingraum", detail: "Abstimmung und Zusammenarbeit" },
-  { id: "workspace", name: "Teamfläche", detail: "Aufgaben und Arbeitslast" },
-  { id: "project", name: "Projektbüro", detail: "Veränderung und neue Vorhaben" },
-  { id: "office", name: "Leitungsbüro", detail: "Verantwortung und Entscheidungen" },
-];
+const STANDARD_PLACE_NAMES: Record<string, string> = {
+  entrance: "Eingang",
+  hall: "Flur",
+  meeting: "Meetingraum",
+  workspace: "Teamfläche",
+  project: "Projektbüro",
+  office: "Büro",
+};
 
 const STANDARD_CASES: LeadershipCase[] = [
   {
@@ -105,14 +105,14 @@ const STANDARD_CASES: LeadershipCase[] = [
         impact:
           "Das kann unbekannte Hintergründe sichtbar machen. Die Auswirkungen auf die Zusammenarbeit sollten ebenfalls konkret werden.",
         reflection: "Wie verbindest du Verständnis mit einer klaren Abstimmung für das Team?",
-        changes: { trust: 2, safety: 2, results: 0 },
+        changes: { trust: 2, safety: 2 },
       },
       {
         label: "Im Team zunächst verlässliche Übergaben vereinbaren",
         impact:
           "Das Team erhält kurzfristig mehr Orientierung. Die wiederholte Verspätung und die geltenden Erwartungen bleiben dabei noch offen.",
         reflection: "Wann und wie würdest du das Einzelgespräch nachholen?",
-        changes: { trust: 0, motivation: 1, results: 2 },
+        changes: { motivation: 1, results: 2 },
       },
     ],
   },
@@ -137,7 +137,7 @@ const STANDARD_CASES: LeadershipCase[] = [
         impact:
           "Der Arbeitsprozess wird sichtbar. Achte darauf, konkrete Unterstützung und notwendige Korrekturen nicht aufzuschieben.",
         reflection: "Welche Information brauchst du für den nächsten sinnvollen Schritt?",
-        changes: { trust: 2, safety: 2, results: 0 },
+        changes: { trust: 2, safety: 2 },
       },
       {
         label: "Im Team einen kurzen Lern- und Korrekturtermin ansetzen",
@@ -176,7 +176,7 @@ const STANDARD_CASES: LeadershipCase[] = [
         impact:
           "Das Gespräch kann Bedürfnisse und Belastungsfaktoren sichtbar machen. Haltet anschließend konkrete nächste Schritte fest.",
         reflection: "Wie wird aus dem Gespräch eine überprüfbare Veränderung?",
-        changes: { trust: 2, safety: 2, results: 0 },
+        changes: { trust: 2, safety: 2 },
       },
     ],
   },
@@ -208,14 +208,14 @@ const STANDARD_CASES: LeadershipCase[] = [
         impact:
           "Das schafft Verbindlichkeit. Ohne Klärung von Hindernissen kann die Veränderung jedoch nur formal umgesetzt werden.",
         reflection: "Welche Unterstützung braucht das Team für den ersten Umsetzungsschritt?",
-        changes: { results: 2, trust: 0, motivation: -1 },
+        changes: { results: 2, motivation: -1 },
       },
     ],
   },
   {
     id: "ethics",
     title: "Entscheidung unter Druck",
-    location: "Leitungsbüro",
+    location: "Büro",
     situation:
       "Ein wichtiger Auftrag ist gefährdet. Im Team steht der Vorschlag im Raum, eine bekannte Einschränkung eines Produkts in der Kundenkommunikation nicht zu erwähnen.",
     roles: "Führungskraft, Team, Kund*in, Geschäftsleitung",
@@ -275,7 +275,6 @@ const COLLEAGUES: Colleague[] = [
     color: "plum",
   },
 ];
-
 
 const INDIVIDUAL_OPTIONS: DecisionOption[] = [
   {
@@ -350,7 +349,6 @@ export default function App() {
   const [activeCase, setActiveCase] = useState<LeadershipCase | null>(null);
   const [selectedOption, setSelectedOption] = useState<DecisionOption | null>(null);
   const [contact, setContact] = useState<Colleague | null>(null);
-  const [playerPlace, setPlayerPlace] = useState("entrance");
   const [stats, setStats] = useState<Stats>(INITIAL_STATS);
   const [experience, setExperience] = useState(0);
   const [completedCases, setCompletedCases] = useState<string[]>([]);
@@ -358,7 +356,6 @@ export default function App() {
 
   function startMode(nextMode: Mode) {
     setMode(nextMode);
-    setPlayerPlace("entrance");
     setActiveCase(null);
     setSelectedOption(null);
     setContact(null);
@@ -374,24 +371,36 @@ export default function App() {
   }
 
   function enterStandardCase(item: LeadershipCase) {
-    setPlayerPlace(PLACES.find((place) => place.name === item.location)?.id ?? "entrance");
     setActiveCase(item);
     setSelectedOption(null);
     setScreen("scene");
   }
 
   function meetColleague(colleague: Colleague) {
-    setPlayerPlace(colleague.placeId);
     setContact(colleague);
     setScreen("conversation");
   }
 
-  function openCustomForm() {
-    setScreen("form");
+  function interactWithPlace(placeId: string) {
+    if (mode === "standard") {
+      const location = STANDARD_PLACE_NAMES[placeId];
+      const scenario = STANDARD_CASES.find((item) => item.location === location);
+
+      if (scenario) {
+        enterStandardCase(scenario);
+      }
+      return;
+    }
+
+    const colleague = COLLEAGUES.find((person) => person.placeId === placeId);
+    if (colleague) {
+      meetColleague(colleague);
+    }
   }
 
   function makeCustomPreview(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+
     const data = new FormData(event.currentTarget);
     const get = (key: string) => String(data.get(key) ?? "").trim();
 
@@ -432,29 +441,35 @@ export default function App() {
 
   function chooseOption(option: DecisionOption) {
     if (!activeCase || selectedOption) return;
+
     setSelectedOption(option);
+
     setStats((previous) => {
       const updated = { ...previous };
+
       for (const [key, change] of Object.entries(option.changes)) {
         const statKey = key as StatName;
         updated[statKey] = Math.max(0, Math.min(100, updated[statKey] + (change ?? 0)));
       }
+
       return updated;
     });
+
     setExperience((previous) => previous + 25);
     setCompletedCases((previous) =>
       previous.includes(activeCase.id) ? previous : [...previous, activeCase.id],
     );
   }
 
+  function returnToMap() {
+    setScreen("map");
+    setActiveCase(null);
+    setSelectedOption(null);
+  }
+
   const level = experience >= 250 ? 3 : experience >= 100 ? 2 : 1;
   const levelName = ["", "Neue Führungskraft", "Teamgestalter*in", "Bereichsarchitekt*in"][level];
   const growth = Math.min(100, experience % 100);
-  const markerPosition = MAP_POSITION[playerPlace] ?? MAP_POSITION.entrance;
-  const markerStyle = {
-    left: markerPosition.left,
-    top: markerPosition.top,
-  } satisfies CSSProperties;
 
   return (
     <main className="app-shell">
@@ -465,7 +480,7 @@ export default function App() {
         </button>
         <div className="topbar-right">
           <span className="mode-indicator">
-            {mode === "standard" ? "UNTERNEHMENSWEG" : "KOLLEGIALE BERATUNG"}
+            {mode === "standard" ? "UNTERNEHMENSCAMPUS" : "KOLLEGIALE BERATUNG"}
           </span>
           <span className="experience-pill">✦ {experience} EP</span>
         </div>
@@ -481,6 +496,7 @@ export default function App() {
               und erlebe, wie unterschiedliche Entscheidungen die Zusammenarbeit
               beeinflussen können.
             </p>
+
             <div className="mode-choices">
               <button className="mode-card standard-card" onClick={() => startMode("standard")}>
                 <span className="mode-index">01 / STANDARD</span>
@@ -488,6 +504,7 @@ export default function App() {
                 <span>Erkunde das Unternehmen und entdecke Situationen aus dem Führungsalltag.</span>
                 <span className="card-link">Unternehmen betreten <b>→</b></span>
               </button>
+
               <button className="mode-card individual-card" onClick={() => startMode("individual")}>
                 <span className="mode-index">02 / INDIVIDUELL</span>
                 <strong>Eigene Situation</strong>
@@ -495,10 +512,12 @@ export default function App() {
                 <span className="card-link">Kolleg*innen treffen <b>→</b></span>
               </button>
             </div>
+
             <p className="privacy-footnote">
               Punkte und Unternehmensausbau sind Spielfortschritt – keine Bewertung realer Führungskompetenz.
             </p>
           </div>
+
           <div className="welcome-art" aria-hidden="true">
             <div className="art-sun" />
             <div className="art-building art-building-back">
@@ -513,12 +532,14 @@ export default function App() {
         </section>
       )}
 
-      {screen === "map" && (
+      {(screen === "map" || screen === "conversation") && (
         <section className="game-layout">
           <div className="main-column">
             <div className="section-title">
               <div>
-                <p className="eyebrow">{mode === "standard" ? "KAPITEL 01 · ALLTAG" : "KAPITEL 01 · BEGEGNUNGEN"}</p>
+                <p className="eyebrow">
+                  {mode === "standard" ? "KAPITEL 01 · ALLTAG" : "KAPITEL 01 · BEGEGNUNGEN"}
+                </p>
                 <h1>{mode === "standard" ? "Unternehmenscampus" : "Kolleg*innen treffen"}</h1>
               </div>
               <button className="quiet-button" onClick={goHome}>Modus wechseln</button>
@@ -527,79 +548,18 @@ export default function App() {
             <div className="map-instructions">
               <span className="instruction-icon">↗</span>
               <div>
-                <strong>{mode === "standard" ? "Wähle einen Ort auf dem Campus." : "Suche dir einen Gesprächsort aus."}</strong>
-                <span>
+                <strong>
                   {mode === "standard"
-                    ? "Deine Figur bewegt sich zum Ort der Führungssituation."
-                    : "Drei Kolleg*innen warten im Büro, an der Kaffeeküche und im Meetingraum."}
+                    ? "Erkunde den Campus und gehe zu einer Situation."
+                    : "Gehe zu einem Gesprächsort und triff eine*n Kolleg*in."}
+                </strong>
+                <span>
+                  Nutze WASD, Pfeiltasten, das Touch-Steuerkreuz oder klicke auf der Karte.
                 </span>
               </div>
             </div>
 
-            <div className="campus-map" aria-label="Interaktive Karte des Unternehmens">
-              <div className="map-header">
-                <span>HAUPTGEBÄUDE</span>
-                <span>FÜHRUNGSCAMPUS / EBENE 02</span>
-              </div>
-              <div className="map-grid">
-                {PLACES.map((place) => {
-                  const standardCase = STANDARD_CASES.find((item) => item.location === place.name);
-                  const colleague = COLLEAGUES.find((person) => person.placeId === place.id);
-                  const current = playerPlace === place.id;
-
-                  return (
-                    <button
-                      className={`room-card${current ? " room-current" : ""}`}
-                      key={place.id}
-                      onClick={() => {
-                        if (mode === "standard" && standardCase) enterStandardCase(standardCase);
-                        if (mode === "individual" && colleague) meetColleague(colleague);
-                        if (mode === "individual" && !colleague) setPlayerPlace(place.id);
-                      }}
-                      aria-label={
-                        mode === "standard"
-                          ? `${place.name}: ${standardCase?.title ?? "Ort erkunden"}`
-                          : `${place.name}${colleague ? `, Gespräch mit ${colleague.name}` : ""}`
-                      }
-                    >
-                      <span className="room-topline">
-                        <span className="room-code">{place.id.toUpperCase().slice(0, 3)}</span>
-                        {standardCase && mode === "standard" && (
-                          <span className={`event-dot${completedCases.includes(standardCase.id) ? " event-done" : ""}`}>
-                            {completedCases.includes(standardCase.id) ? "✓" : "!"}
-                          </span>
-                        )}
-                      </span>
-                      <span className="room-name">{place.name}</span>
-                      <span className="room-detail">
-                        {mode === "standard" ? standardCase?.title ?? place.detail : colleague?.role ?? place.detail}
-                      </span>
-                      {colleague && mode === "individual" && (
-                        <span className="colleague-chip">
-                          <Avatar initials={colleague.initials} color={colleague.color} label={colleague.name} small />
-                          <span>{colleague.name} · sprechen</span>
-                        </span>
-                      )}
-                      {current && (
-                        <span className="player-on-map">
-                          <Avatar initials="DU" color="navy" label="Deine Spielfigur" small />
-                          <span>Du bist hier</span>
-                        </span>
-                      )}
-                    </button>
-                  );
-                })}
-                <div className="player-token" style={markerStyle} aria-hidden="true">
-                  <Avatar initials="DU" color="navy" label="Deine Spielfigur" />
-                  <span>DU</span>
-                </div>
-              </div>
-              <div className="map-footer">
-                <span><i className="legend-dot legend-event" /> Situation verfügbar</span>
-                <span><i className="legend-dot legend-you" /> Deine Position</span>
-                <span>Tippen oder klicken zum Bewegen</span>
-              </div>
-            </div>
+            <WalkingMap mode={mode} onInteract={interactWithPlace} />
 
             {screen === "conversation" && contact && (
               <div className="conversation-panel" role="dialog" aria-labelledby="conversation-title">
@@ -610,13 +570,21 @@ export default function App() {
                     <h2 id="conversation-title">Gespräch mit {contact.name}</h2>
                   </div>
                 </div>
+
                 <blockquote>
                   „Gut, dass du da bist. Welche Führungssituation möchtest du heute mit mir besprechen?“
                 </blockquote>
-                <p>Beschreibe deinen Fall anonymisiert. Du kannst ihn vor dem Start noch prüfen.</p>
+                <p>
+                  Beschreibe deinen Fall anonymisiert. Du kannst ihn vor dem Start noch prüfen.
+                </p>
+
                 <div className="conversation-actions">
-                  <button className="primary-button" onClick={openCustomForm}>Situation einbringen</button>
-                  <button className="quiet-button" onClick={() => setScreen("map")}>Später</button>
+                  <button className="primary-button" onClick={() => setScreen("form")}>
+                    Situation einbringen
+                  </button>
+                  <button className="quiet-button" onClick={() => setScreen("map")}>
+                    Später
+                  </button>
                 </div>
               </div>
             )}
@@ -632,8 +600,13 @@ export default function App() {
                   <span>Stufe {level} · {levelName}</span>
                 </div>
               </div>
-              <div className="xp-line"><span>Entwicklung</span><span>{experience} EP</span></div>
-              <div className="stat-track xp-track"><span className="stat-fill" style={{ width: `${growth}%` }} /></div>
+              <div className="xp-line">
+                <span>Entwicklung</span>
+                <span>{experience} EP</span>
+              </div>
+              <div className="stat-track xp-track">
+                <span className="stat-fill" style={{ width: `${growth}%` }} />
+              </div>
               <p className="mini-note">EP sind Spielfortschritt, keine Kompetenzmessung.</p>
             </div>
 
@@ -653,21 +626,28 @@ export default function App() {
                 </div>
                 <span className="empire-level">LVL {level}</span>
               </div>
+
               <div className="building-list">
                 <div className="building-item">
                   <span className="building-icon">01</span>
                   <span><b>Teamzentrum</b><small>Vertrauen & Zusammenarbeit</small></span>
-                  <span className="building-rank">St. {Math.min(5, 1 + Math.floor(experience / 75))}</span>
+                  <span className="building-rank">
+                    St. {Math.min(5, 1 + Math.floor(experience / 75))}
+                  </span>
                 </div>
                 <div className="building-item">
                   <span className="building-icon">02</span>
                   <span><b>Ideenwerkstatt</b><small>Lernen & Veränderung</small></span>
-                  <span className="building-rank">St. {Math.min(5, 1 + Math.floor(experience / 125))}</span>
+                  <span className="building-rank">
+                    St. {Math.min(5, 1 + Math.floor(experience / 125))}
+                  </span>
                 </div>
                 <div className="building-item">
                   <span className="building-icon">03</span>
                   <span><b>Wirkungsbüro</b><small>Ziele & Verantwortung</small></span>
-                  <span className="building-rank">St. {Math.min(5, 1 + Math.floor(experience / 175))}</span>
+                  <span className="building-rank">
+                    St. {Math.min(5, 1 + Math.floor(experience / 175))}
+                  </span>
                 </div>
               </div>
               <p className="mini-note">Missionen abschließen, um deinen Campus auszubauen.</p>
@@ -675,7 +655,10 @@ export default function App() {
 
             <div className="progress-card">
               <span className="progress-count">{completedCases.length}</span>
-              <span><b>Situationen abgeschlossen</b><small>Dein persönlicher Weg</small></span>
+              <span>
+                <b>Situationen abgeschlossen</b>
+                <small>Dein persönlicher Weg</small>
+              </span>
             </div>
           </aside>
         </section>
@@ -683,7 +666,10 @@ export default function App() {
 
       {screen === "form" && contact && (
         <section className="form-page">
-          <button className="quiet-button back-link" onClick={() => setScreen("conversation")}>← Zurück zum Gespräch</button>
+          <button className="quiet-button back-link" onClick={() => setScreen("conversation")}>
+            ← Zurück zum Gespräch
+          </button>
+
           <div className="form-intro">
             <Avatar initials={contact.initials} color={contact.color} label={contact.name} />
             <div>
@@ -692,13 +678,20 @@ export default function App() {
               <p>{contact.name} hört zu. Beschreibe den Fall ohne identifizierende Angaben.</p>
             </div>
           </div>
+
           <p className="privacy-warning">
             Bitte keine Namen, Unternehmensnamen, Gesundheitsdaten oder andere identifizierbare Informationen eingeben.
           </p>
+
           <form className="case-form" onSubmit={makeCustomPreview}>
             <label>
               Welche Rollen waren beteiligt?
-              <input name="roles" required maxLength={180} placeholder="Zum Beispiel: Führungskraft und zwei Teammitglieder" />
+              <input
+                name="roles"
+                required
+                maxLength={180}
+                placeholder="Zum Beispiel: Führungskraft und zwei Teammitglieder"
+              />
             </label>
             <label>
               Was war die zentrale Herausforderung?
@@ -722,44 +715,64 @@ export default function App() {
             </label>
             <button className="primary-button" type="submit">Fallvorschau erstellen</button>
           </form>
-          <p className="local-note">Die Eingabe wird in dieser Version nur im Arbeitsspeicher der Seite verarbeitet. Es wird keine externe KI oder API verwendet.</p>
+
+          <p className="local-note">
+            Die Eingabe wird in dieser Version nur im Arbeitsspeicher der Seite verarbeitet.
+            Es wird keine externe KI oder API verwendet.
+          </p>
         </section>
       )}
 
       {screen === "preview" && customCase && (
         <section className="form-page">
-          <button className="quiet-button back-link" onClick={() => setScreen("form")}>← Eingabe bearbeiten</button>
+          <button className="quiet-button back-link" onClick={() => setScreen("form")}>
+            ← Eingabe bearbeiten
+          </button>
           <p className="eyebrow">DEIN FALL · VORSCHAU</p>
           <h1>Passt die Situation so?</h1>
+
           <div className="preview-card">
             <div className="preview-meta">
-              <Avatar initials={contact?.initials ?? "K"} color={contact?.color ?? "teal"} label={contact?.name ?? "Kolleg*in"} />
+              <Avatar
+                initials={contact?.initials ?? "K"}
+                color={contact?.color ?? "teal"}
+                label={contact?.name ?? "Kolleg*in"}
+              />
               <span>Gespräch am Ort: {customCase.location}</span>
             </div>
-            <h2>Beteiligte Rollen</h2><p>{customCase.roles}</p>
-            <h2>Herausforderung</h2><p>{customCase.challenge}</p>
-            <h2>Situationsbeschreibung</h2><p className="preserve-lines">{customCase.situation}</p>
+            <h2>Beteiligte Rollen</h2>
+            <p>{customCase.roles}</p>
+            <h2>Herausforderung</h2>
+            <p>{customCase.challenge}</p>
+            <h2>Situationsbeschreibung</h2>
+            <p className="preserve-lines">{customCase.situation}</p>
           </div>
+
           <div className="conversation-actions">
-            <button className="primary-button" onClick={confirmCustomCase}>Bestätigen und besprechen</button>
-            <button className="quiet-button" onClick={() => setScreen("form")}>Noch korrigieren</button>
+            <button className="primary-button" onClick={confirmCustomCase}>
+              Bestätigen und besprechen
+            </button>
+            <button className="quiet-button" onClick={() => setScreen("form")}>
+              Noch korrigieren
+            </button>
           </div>
         </section>
       )}
 
       {screen === "scene" && activeCase && (
         <section className="scene-page">
-          <button className="quiet-button back-link" onClick={() => {
-            setScreen("map");
-            setActiveCase(null);
-            setSelectedOption(null);
-          }}>← Zurück zum Campus</button>
+          <button className="quiet-button back-link" onClick={returnToMap}>
+            ← Zurück zum Campus
+          </button>
+
           <div className="scene-header">
             <div>
               <p className="eyebrow">SITUATION · {activeCase.location.toUpperCase()}</p>
               <h1>{activeCase.title}</h1>
             </div>
-            <span className="scene-status">{selectedOption ? "Entscheidung reflektieren" : "Dein nächster Schritt"}</span>
+            <span className="scene-status">
+              {selectedOption ? "Entscheidung reflektieren" : "Dein nächster Schritt"}
+            </span>
           </div>
 
           <div className="scene-grid">
@@ -786,6 +799,7 @@ export default function App() {
                   <h2>Wie möchtest du vorgehen?</h2>
                 </div>
               </div>
+
               <div className="decision-list">
                 {activeCase.options.map((option, index) => (
                   <button
@@ -806,35 +820,43 @@ export default function App() {
                 <div className="consequence-card" aria-live="polite">
                   <p className="eyebrow">MÖGLICHER VERLAUF</p>
                   <p>{selectedOption.impact}</p>
+
                   <div className="impact-list">
-                    {Object.entries(selectedOption.changes).map(([key, value]) => {
-                      const label: Record<string, string> = {
-                        trust: "Vertrauen",
-                        motivation: "Motivation",
-                        results: "Zielerreichung",
-                        safety: "Sicherheit",
-                      };
-                      return (
-                        <span className={value >= 0 ? "impact-positive" : "impact-negative"} key={key}>
-                          {label[key]} {value >= 0 ? "+" : ""}{value}
-                        </span>
-                      );
-                    })}
+                    {(Object.entries(selectedOption.changes) as [StatName, number][]).map(
+                      ([key, value]) => {
+                        const labels: Record<StatName, string> = {
+                          trust: "Vertrauen",
+                          motivation: "Motivation",
+                          results: "Zielerreichung",
+                          safety: "Sicherheit",
+                        };
+
+                        return (
+                          <span
+                            className={value >= 0 ? "impact-positive" : "impact-negative"}
+                            key={key}
+                          >
+                            {labels[key]} {value >= 0 ? "+" : ""}{value}
+                          </span>
+                        );
+                      },
+                    )}
                   </div>
+
                   <div className="reflection-box">
                     <b>Perspektivwechsel</b>
                     <span>{selectedOption.reflection}</span>
                   </div>
+
                   <div className="earned-points">✦ +25 Erfahrungspunkte</div>
-                  <button className="primary-button return-button" onClick={() => {
-                    setScreen("map");
-                    setActiveCase(null);
-                    setSelectedOption(null);
-                  }}>Zurück ins Unternehmen</button>
+                  <button className="primary-button return-button" onClick={returnToMap}>
+                    Zurück ins Unternehmen
+                  </button>
                 </div>
               )}
             </div>
           </div>
+
           <p className="assessment-note">
             Gezeigte Folgen sind mögliche Verläufe zur Reflexion – keine objektive Bewertung deiner Führungskompetenz.
           </p>
