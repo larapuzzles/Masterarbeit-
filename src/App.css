@@ -1829,3 +1829,282 @@ p {
     transition: none;
   }
 }
+/* Illustrierte Avatare */
+.avatar {
+  overflow: hidden;
+  padding: 0;
+  background: #dce8e2;
+}
+
+.portrait {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.portrait-background {
+  fill: #d8e8e1;
+}
+
+.portrait-teal .portrait-background {
+  fill: #d5e8e3;
+}
+
+.portrait-gold .portrait-background {
+  fill: #efe3cd;
+}
+
+.portrait-plum .portrait-background {
+  fill: #e6dce9;
+}
+
+.portrait-navy .portrait-background {
+  fill: #dce4ec;
+}
+
+.portrait-skin {
+  fill: #bf8968;
+}
+
+.portrait-teal .portrait-skin {
+  fill: #9c684e;
+}
+
+.portrait-gold .portrait-skin {
+  fill: #d5a77f;
+}
+
+.portrait-plum .portrait-skin {
+  fill: #e0b99a;
+}
+
+.portrait-navy .portrait-skin {
+  fill: #bd8969;
+}
+
+.portrait-clothes {
+  fill: #294d60;
+}
+
+.portrait-teal .portrait-clothes {
+  fill: #176d68;
+}
+
+.portrait-gold .portrait-clothes {
+  fill: #8d6739;
+}
+
+.portrait-plum .portrait-clothes {
+  fill: #66516d;
+}
+
+.portrait-neck {
+  fill: #ad7657;
+}
+
+.portrait-hair {
+  fill: #342d2a;
+}
+
+.portrait-teal .portrait-hair {
+  fill: #292b2a;
+}
+
+.portrait-gold .portrait-hair {
+  fill: #514035;
+}
+
+.portrait-plum .portrait-hair {
+  fill: #3a2f3d;
+}
+
+.portrait-eyes,
+.portrait-nose,
+.portrait-mouth {
+  fill: none;
+  stroke: #493a34;
+  stroke-linecap: round;
+  stroke-width: 1.5;
+}
+
+.portrait-collar {
+  fill: none;
+  stroke: #f0f3ef;
+  stroke-linecap: round;
+  stroke-width: 2.5;
+}
+
+/* Kolleg*innen als erkennbare Figuren auf der Karte */
+.walking-colleague {
+  z-index: 4;
+  width: 39px;
+  height: 47px;
+  overflow: hidden;
+  transform: translate(72%, -105%);
+  border: 2px solid white;
+  border-radius: 48% 48% 42% 42%;
+  background: #d5e8e3;
+  box-shadow: 0 2px 8px rgb(16 42 64 / 26%);
+  pointer-events: none;
+}
+
+.walking-colleague svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.walking-colleague-al .portrait-background {
+  fill: #efe3cd;
+}
+
+.walking-colleague-n .portrait-background {
+  fill: #e6dce9;
+}
+
+.walking-colleague-s .portrait-background {
+  fill: #d5e8e3;
+}
+
+/* Der Campus wirkt wie ein Innenraum statt wie ein Raster */
+.walking-map {
+  min-height: 540px;
+  border: 8px solid #d5d9d5;
+  background-color: #c9c8bf;
+  background-image:
+    linear-gradient(
+      180deg,
+      #e8e8e1 0%,
+      #e4e4dc 43%,
+      #c8c9c2 44%,
+      #c3c4bd 100%
+    ),
+    repeating-linear-gradient(
+      90deg,
+      transparent 0 72px,
+      rgb(255 255 255 / 18%) 73px 74px
+    );
+  box-shadow:
+    inset 0 0 0 1px rgb(255 255 255 / 65%),
+    0 14px 34px rgb(16 42 64 / 12%);
+}
+
+.walking-map::before {
+  position: absolute;
+  z-index: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  height: 48%;
+  background:
+    repeating-linear-gradient(
+      90deg,
+      transparent 0 83px,
+      rgb(99 105 99 / 13%) 84px 85px
+    ),
+    repeating-linear-gradient(
+      0deg,
+      transparent 0 44px,
+      rgb(255 255 255 / 19%) 45px 46px
+    ),
+    linear-gradient(180deg, #c9c9c1, #bfc1ba);
+  content: "";
+  pointer-events: none;
+}
+
+.walking-map::after {
+  position: absolute;
+  z-index: 0;
+  top: 0;
+  right: 0;
+  left: 0;
+  height: 9px;
+  background: #aab2ad;
+  box-shadow: 0 4px 8px rgb(30 48 43 / 15%);
+  content: "";
+  pointer-events: none;
+}
+
+.map-corridor-horizontal {
+  z-index: 1;
+  top: 43%;
+  height: 16%;
+  border: 0;
+  background:
+    linear-gradient(180deg, rgb(255 255 255 / 36%), rgb(255 255 255 / 12%)),
+    #d8d8d0;
+  box-shadow:
+    0 4px 7px rgb(44 52 47 / 12%),
+    inset 0 1px white;
+}
+
+.map-corridor-vertical {
+  z-index: 1;
+  left: 43.5%;
+  width: 13%;
+  border: 0;
+  background:
+    linear-gradient(90deg, rgb(255 255 255 / 25%), transparent 50%, rgb(91 99 92 / 8%)),
+    #d7d7cf;
+}
+
+.walking-room {
+  z-index: 2;
+  min-height: 112px;
+  border: 1px solid #aeb8b1;
+  border-radius: 4px;
+  background:
+    linear-gradient(180deg, rgb(255 255 255 / 95%), rgb(238 241 235 / 96%));
+  box-shadow:
+    0 5px 12px rgb(31 47 39 / 16%),
+    inset 0 0 0 4px rgb(255 255 255 / 68%);
+}
+
+.walking-room::after {
+  position: absolute;
+  top: 50%;
+  right: 7px;
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: #9c855e;
+  content: "";
+}
+
+.walking-room strong {
+  color: #233d4a;
+}
+
+.walking-room-detail {
+  color: #566a70;
+}
+
+.walking-room-nearby {
+  border: 2px solid #43856e;
+  box-shadow:
+    0 0 0 3px rgb(67 133 110 / 18%),
+    0 6px 15px rgb(31 47 39 / 18%);
+}
+
+.map-building-label {
+  z-index: 3;
+  padding: 6px 9px;
+  border-radius: 3px;
+  background: rgb(255 255 255 / 82%);
+  color: #40594e;
+}
+
+.player-token {
+  z-index: 6;
+}
+
+@media (max-width: 540px) {
+  .walking-map {
+    min-height: 490px;
+  }
+
+  .walking-colleague {
+    width: 33px;
+    height: 40px;
+  }
+}
