@@ -1,4 +1,5 @@
-import { useState, type CSSProperties, type FormEvent } from "react";
+import { useState, type FormEvent } from "react";
+import WalkingMap from "./components/WalkingMap";
 
 type StatName = "trust" | "motivation" | "results" | "safety";
 
