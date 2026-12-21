@@ -276,14 +276,6 @@ const COLLEAGUES: Colleague[] = [
   },
 ];
 
-const MAP_POSITION: Record<string, { left: string; top: string }> = {
-  hall: { left: "25%", top: "16.7%" },
-  entrance: { left: "75%", top: "16.7%" },
-  meeting: { left: "25%", top: "50%" },
-  workspace: { left: "75%", top: "50%" },
-  project: { left: "25%", top: "83.3%" },
-  office: { left: "75%", top: "83.3%" },
-};
 
 const INDIVIDUAL_OPTIONS: DecisionOption[] = [
   {
