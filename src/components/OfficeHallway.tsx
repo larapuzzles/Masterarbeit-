@@ -106,7 +106,6 @@ export default function OfficeHallway({ mode, onInteract, onBack, customCaseSumm
         <span aria-hidden="true">←</span> Zurück
       </button>
 
-      {mode === "standard" && <div className="hallway-mode-title">Standardmodus</div>}
       {true && (
         <div
           className="individual-perspective-indicator"
