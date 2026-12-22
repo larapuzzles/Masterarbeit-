@@ -650,7 +650,7 @@ export default function App() {
       {(screen === "map" || screen === "conversation") && (
         <section className="game-layout hallway-layout">
           <div className="main-column">
-            <OfficeHallway mode={mode} onInteract={interactWithPlace} onBack={goHome} />
+            <OfficeHallway mode={mode} onInteract={interactWithPlace} onBack={goHome} customCaseSummary={customCase?.challenge} customCasePlaceId={contact?.placeId} />
 
             {screen === "conversation" && contact && (
               <div className="conversation-panel" role="dialog" aria-labelledby="conversation-title">
