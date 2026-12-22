@@ -71,7 +71,7 @@ const INDIVIDUAL_HOTSPOTS: HallwayHotspot[] = [
   },
   {
     id: "workspace",
-    title: "Büroflur",
+    title: "Kantine",
     subtitle: "Sam · Kollege auf dem Weg zum Meeting",
     left: "58%",
     top: "23.5%",
