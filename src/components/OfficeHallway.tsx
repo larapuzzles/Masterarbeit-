@@ -140,14 +140,21 @@ export default function OfficeHallway({ mode, onInteract, onBack, customCaseSumm
                   : `Mit ${spot.title} sprechen. ${spot.subtitle}`
               }
             >
-              {mode === "individual" && (
-                <>
-                  <span className="individual-chat-icon" aria-hidden="true">•••</span>
-                  <span className="hallway-hotspot-copy">
-                    <strong>{spot.title}</strong>
-                  </span>
-                </>
-              )}
+             <span
+  className={
+    mode === "standard"
+      ? "standard-location-icon"
+      : "individual-chat-icon"
+  }
+  aria-hidden="true"
+>
+  {mode === "standard" ? "⌖" : "•••"}
+</span>
+
+<span className="hallway-hotspot-copy">
+  <strong>{spot.title}</strong>
+</span>
+
             </button>
           </div>
         ))}
