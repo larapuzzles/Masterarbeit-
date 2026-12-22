@@ -6,6 +6,8 @@ type OfficeHallwayProps = {
   mode: "standard" | "individual";
   onInteract: (placeId: string) => void;
   onBack: () => void;
+  customCaseSummary?: string;
+  customCasePlaceId?: string;
 };
 
 type HallwayHotspot = {
@@ -78,11 +80,12 @@ const INDIVIDUAL_HOTSPOTS: HallwayHotspot[] = [
   },
 ];
 
-export default function OfficeHallway({ mode, onInteract, onBack }: OfficeHallwayProps) {
+export default function OfficeHallway({ mode, onInteract, onBack, customCaseSummary, customCasePlaceId }: OfficeHallwayProps) {
   const hotspots = mode === "standard" ? STANDARD_HOTSPOTS : INDIVIDUAL_HOTSPOTS;
   const [selectedId, setSelectedId] = useState(hotspots[0].id);
   const selectedIndex = Math.max(0, hotspots.findIndex((spot) => spot.id === selectedId));
   const selected = hotspots[selectedIndex];
+  const showCustomCase = mode === "individual" && Boolean(customCaseSummary) && customCasePlaceId === selected.id;
 
   function continueAlongHallway() {
     const next = hotspots[(selectedIndex + 1) % hotspots.length];
@@ -99,14 +102,15 @@ export default function OfficeHallway({ mode, onInteract, onBack }: OfficeHallwa
         src={mode === "standard" ? hallwayImage : individualHallwayImage}
         alt=""
       />
-      <button className={`hallway-back-button${mode === "individual" ? " hallway-back-individual" : ""}`} onClick={onBack}>
+      <button className="hallway-back-button" onClick={onBack}>
         <span aria-hidden="true">←</span> Zurück
       </button>
 
-      {mode === "individual" && (
+      {mode === "standard" && <div className="hallway-mode-title">Standardmodus</div>}
+      {true && (
         <div
           className="individual-perspective-indicator"
-          aria-label={`Perspektiven: ${selectedIndex + 1} von ${hotspots.length}`}
+          aria-label={`${mode === "standard" ? "Fälle" : "Perspektiven"}: ${selectedIndex + 1} von ${hotspots.length}`}
         >
           {hotspots.map((spot, index) => (
             <span
@@ -118,21 +122,13 @@ export default function OfficeHallway({ mode, onInteract, onBack }: OfficeHallwa
             </span>
           ))}
           <span className="perspective-divider" />
-          <span>Perspektiven: <b>{selectedIndex + 1} von {hotspots.length}</b></span>
+          <span>{mode === "standard" ? "Fälle" : "Perspektiven"}: <b>{selectedIndex + 1} von {hotspots.length}</b></span>
         </div>
       )}
 
       <div className="hallway-hotspots" aria-label="Orte und Begegnungen">
         {hotspots.map((spot) => (
           <div className="hallway-hotspot-wrap" key={spot.id}>
-            {selectedId === spot.id &&
-              (mode === "standard" || spot.id !== "hall") && (
-              <span
-                className="hallway-selection-ring"
-                style={{ left: spot.ringLeft, top: spot.ringTop }}
-                aria-hidden="true"
-              />
-            )}
             <button
               className={`hallway-hotspot${selectedId === spot.id ? " hallway-hotspot-selected" : ""}`}
               style={{ left: spot.left, top: spot.top }}
@@ -157,20 +153,13 @@ export default function OfficeHallway({ mode, onInteract, onBack }: OfficeHallwa
         ))}
       </div>
 
-      <div className="hallway-scene-caption" aria-live="polite">
-        <span className="hallway-caption-icon" aria-hidden="true">
-          {mode === "individual" ? "▱" : "⌖"}
-        </span>
-        <span>
-          <strong>{mode === "individual" ? "Mein Führungsfall" : selected.title}</strong>
-          <small>
-            {mode === "individual"
-              ? "Ein Teammitglied hält wiederholt vereinbarte Termine nicht ein."
-              : selected.subtitle}
-          </small>
-        </span>
-      </div>
-
+      {(mode === "standard" || showCustomCase) && (
+        <div className="hallway-scene-caption" aria-live="polite">
+          <span className="hallway-caption-icon" aria-hidden="true">{mode === "individual" ? "▱" : "⌖"}</span>
+          <span><strong>{mode === "individual" ? "Mein Führungsfall" : selected.title}</strong>
+          <small>{mode === "individual" ? customCaseSummary : selected.subtitle}</small></span>
+        </div>
+      )}
       <div className="hallway-action-bar">
         <button className="hallway-primary-action" onClick={() => onInteract(selected.id)}>
           {mode === "standard" ? "Situation bearbeiten" : "Gespräch beginnen"}
@@ -180,11 +169,6 @@ export default function OfficeHallway({ mode, onInteract, onBack }: OfficeHallwa
           Weitergehen
           <span aria-hidden="true">→</span>
         </button>
-        {mode === "individual" && (
-          <button className="hallway-ai-action" disabled title="In einer späteren Version verfügbar">
-            <span aria-hidden="true">▣</span> Mit KI reflektieren
-          </button>
-        )}
       </div>
 
       <div className="hallway-mobile-choices" aria-label="Begegnung auswählen">
