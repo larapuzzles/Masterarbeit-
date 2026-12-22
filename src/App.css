@@ -3939,3 +3939,13 @@ body {
     width: auto;
   }
 }
+
+/* Korrekturen */
+.office-hallway .hallway-back-button { top: 2%; left: 2%; right: auto; min-width: 108px; min-height: 38px; }
+.office-hallway .individual-perspective-indicator { top: 2.2%; right: 1.2%; }
+.hallway-mode-title { position: absolute; z-index: 9; top: 2%; left: 16%; padding: 10px 16px; border: 1px solid #fff9; border-radius: 9px; background: #082b43; color: white; font-weight: 800; }
+.office-hallway-individual .hallway-action-bar { grid-template-columns: 1fr 1fr; }
+@media (max-width: 700px) {
+ .office-hallway .hallway-back-button { top: 10px; left: 10px; min-width: 88px; min-height: 38px; }
+ .hallway-mode-title { top: 57px; left: 10px; padding: 6px 9px; font-size: .72rem; }
+}
