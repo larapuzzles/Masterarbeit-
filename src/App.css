@@ -3960,3 +3960,90 @@ body {
 .office-hallway .hallway-hotspot:not(.hallway-hotspot-selected) {
   box-shadow: none;
 }
+/* Sprechblasen im Standardmodus */
+
+.office-hallway-standard .hallway-hotspot {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+
+  width: clamp(180px, 20%, 310px);
+  height: auto;
+  min-height: 55px;
+
+  padding: 8px 14px;
+
+  border: 2px solid #75d5ff;
+  border-radius: 999px;
+
+  background: linear-gradient(
+    110deg,
+    #073653,
+    #104d70
+  );
+
+  color: white;
+  box-shadow: 0 5px 16px rgba(0, 25, 45, 0.35);
+
+  text-align: left;
+}
+
+/* Symbol innerhalb der Sprechblase */
+
+.standard-location-icon {
+  display: grid;
+  place-items: center;
+
+  width: 36px;
+  height: 36px;
+  flex-shrink: 0;
+
+  border-radius: 50%;
+  background: #087fb0;
+
+  color: white;
+  font-size: 25px;
+  font-weight: bold;
+}
+
+/* Beschriftung */
+
+.office-hallway-standard
+.hallway-hotspot-copy strong {
+  color: white;
+  font-size: clamp(0.75rem, 1.2vw, 1rem);
+}
+
+/* Aktuell ausgewählte Situation */
+
+.office-hallway-standard
+.hallway-hotspot-selected {
+  border: 3px solid #36e4f4;
+
+  background: linear-gradient(
+    110deg,
+    #07536a,
+    #087d93
+  );
+
+  box-shadow:
+    0 0 0 3px rgba(255, 255, 255, 0.7),
+    0 0 20px rgba(0, 224, 255, 0.65);
+}
+
+/* Pfeil unter der Sprechblase */
+
+.office-hallway-standard
+.hallway-hotspot::after {
+  content: "";
+
+  position: absolute;
+  bottom: -14px;
+  left: 50%;
+
+  transform: translateX(-50%);
+
+  border-left: 13px solid transparent;
+  border-right: 13px solid transparent;
+  border-top: 14px solid #36bde7;
+}
