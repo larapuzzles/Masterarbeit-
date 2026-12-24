@@ -1,5 +1,6 @@
 import { useState, type FormEvent } from "react";
 import OfficeHallway from "./components/OfficeHallway";
+import { generateReflection } from "./webllmReflection";
 import "./App.css";
 
 type StatName = "trust" | "motivation" | "results" | "safety";
@@ -440,38 +441,21 @@ export default function App() {
     setSavedMessage("");
   }
 
-  // WebLLM: echtes Sprachmodell, lokal im Browser; kein API-Schluessel.
   async function submitSolution(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const value = draftSolution.trim();
     if (value.length < 20 || !activeCase || aiLoading) return;
     setAiLoading(true);
     setAiError("");
-    setAiProgress("KI wird vorbereitet. Beim ersten Mal wird das Modell heruntergeladen ...");
+    setAiProgress("KI-Modell wird geladen. Der erste Download kann länger dauern.");
     setAiReflection(null);
     try {
-      if (!("gpu" in navigator)) throw new Error("WebGPU wird in diesem Browser nicht unterstuetzt.");
-      const url = "https://esm.run/@mlc-ai/web-llm";
-      const webllm = await import(/* @vite-ignore */ url);
-      const engine = await webllm.CreateMLCEngine(
-        "Llama-3.2-1B-Instruct-q4f16_1-MLC",
-        { initProgressCallback: (p: { text?: string }) => setAiProgress(p.text || "Modell wird geladen ...") }
-      );
-      const response = await engine.chat.completions.create({
-        messages: [
-          { role: "system", content: "Du bist ein reflektierender Lernbegleiter fuer Fuehrungskraefte. Antworte ausschliesslich auf Deutsch. Keine Noten, keine Bewertung der Person, keine Diagnosen. Gib eine einmalige, konkrete und respektvolle Reflexion. Nutze genau vier kurze Abschnitte mit den Ueberschriften: Einordnung, Perspektivwechsel, Moegliche Konsequenzen, Weitere Handlungsmoeglichkeiten. Beziehe dich konkret auf die Entscheidung. Keine Rueckfrage und kein Dialog. Erfinde keine Fakten." },
-          { role: "user", content: `Fuehrungssituation: ${activeCase.title}\n${activeCase.situation}\nRollen: ${activeCase.roles}\nHerausforderung: ${activeCase.challenge}\nMeine Entscheidung: ${value}\nBitte reflektiere mein Vorgehen in vier Abschnitten.` }
-        ],
-        temperature: 0.4,
-        max_tokens: 650
-      });
-      const answer = response.choices?.[0]?.message?.content?.trim();
-      if (!answer) throw new Error("Das Modell hat keine Rueckmeldung geliefert.");
+      const answer = await generateReflection(activeCase, value, setAiProgress);
       setAiReflection(answer);
       setSubmittedSolution(value);
       setRatings({});
     } catch (error) {
-      setAiError(error instanceof Error ? error.message : "KI konnte nicht gestartet werden.");
+      setAiError(error instanceof Error ? error.message : "KI konnte nicht geladen werden.");
     } finally {
       setAiLoading(false);
       setAiProgress("");
@@ -859,7 +843,7 @@ export default function App() {
 
           <p className="local-note">
             Die Eingabe wird in dieser Version nur im Arbeitsspeicher der Seite verarbeitet.
-            Es wird keine externe KI oder API verwendet.
+            Die Reflexion wird lokal im Browser durch WebLLM erstellt. Für den ersten Modelldownload ist Internet erforderlich.
           </p>
         </section>
       )}
@@ -935,17 +919,17 @@ export default function App() {
                   <button type="submit" className="primary-button" disabled={draftSolution.trim().length < 20 || aiLoading}>
                     {aiLoading ? "KI erstellt die Reflexion ..." : "Meine Entscheidung reflektieren"}
                   </button>
-                  {aiLoading && <p role="status" className="mini-note">{aiProgress}</p>}
-                  {aiError && <p role="alert" className="mini-note">KI-Fehler: {aiError}. Bitte erneut versuchen.</p>}
+                  {aiLoading && <p className="mini-note" role="status">{aiProgress}</p>}
+                  {aiError && <p className="mini-note" role="alert">KI-Fehler: {aiError}. Bitte erneut versuchen.</p>}
                 </form>
               ) : (
                 <>
                   <div className="reflection-card" aria-live="polite">
                     <p className="eyebrow">KI-REFLEXION · WEBLLM (LOKAL)</p>
                     <h2>Reflexion deiner Entscheidung</h2>
-                    <p className="mini-note">Diese Rueckmeldung wurde durch ein Sprachmodell auf deinem Geraet generiert. Sie kann Fehler enthalten.</p>
+                    <p className="mini-note">Diese Rückmeldung wurde durch ein Sprachmodell auf deinem Gerät erstellt. Sie kann Fehler enthalten.</p>
                     <h3>Dein Vorgehen</h3><p className="preserve-lines">{submittedSolution}</p>
-                    <h3>KI-Rueckmeldung</h3><p className="preserve-lines">{aiReflection}</p>
+                    <h3>KI-Rückmeldung</h3><p className="preserve-lines">{aiReflection}</p>
                   </div>
                   <form className="reflection-card survey-card" onSubmit={finishReflection}>
                     <p className="eyebrow">DEINE REFLEXIONSERFAHRUNG</p>
