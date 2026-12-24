@@ -4562,3 +4562,91 @@ body:has(.app-screen-scene) {
 
   cursor: pointer;
 }
+/* ==========================================
+   INDIVIDUALMODUS:
+   OBEREN SEITENBEREICH WIEDERHERSTELLEN
+   ========================================== */
+
+/* Eingabe- und Vorschauseite */
+body:has(.app-screen-form),
+body:has(.app-screen-preview) {
+  overflow-x: hidden !important;
+  overflow-y: auto !important;
+}
+
+/* Hauptcontainer nicht vertikal zentrieren */
+#root:has(.app-screen-form),
+#root:has(.app-screen-preview) {
+  display: block !important;
+
+  width: 100%;
+  height: auto !important;
+  min-height: 100dvh;
+
+  overflow: visible !important;
+}
+
+/* Eingabeseite und Vorschau */
+.app-screen-form,
+.app-screen-preview {
+  display: block !important;
+
+  position: relative !important;
+
+  width: 100% !important;
+  height: auto !important;
+  min-height: 100dvh !important;
+
+  margin: 0 auto !important;
+  padding: 0 24px 30px !important;
+
+  overflow: visible !important;
+}
+
+/* Inhalt immer oben beginnen lassen */
+.app-screen-form .form-page,
+.app-screen-preview .form-page {
+  position: relative !important;
+
+  top: auto !important;
+
+  width: min(1100px, 100%) !important;
+
+  height: auto !important;
+  min-height: 0 !important;
+
+  margin: 0 auto !important;
+  padding: 20px 0 30px !important;
+
+  transform: none !important;
+
+  overflow: visible !important;
+}
+
+/* Zurück-Button */
+.app-screen-form .back-link,
+.app-screen-preview .back-link {
+  display: inline-flex !important;
+
+  position: relative !important;
+
+  margin: 0 0 20px !important;
+
+  visibility: visible !important;
+  opacity: 1 !important;
+
+  z-index: 20;
+}
+
+/* Smartphone */
+@media (max-width: 760px) {
+  .app-screen-form,
+  .app-screen-preview {
+    padding: 0 14px 24px !important;
+  }
+
+  .app-screen-form .form-page,
+  .app-screen-preview .form-page {
+    padding-top: 16px !important;
+  }
+}
