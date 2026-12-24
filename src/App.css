@@ -4397,3 +4397,51 @@ body,
     0 0 0 0.2cqw rgba(255,255,255,0.65),
     0 0 1.5cqw rgba(0,224,255,0.65) !important;
 }
+/* ==========================================
+   RESPONSIVE NAVIGATION
+   ========================================== */
+
+/* Zurück-Button */
+.office-hallway .hallway-back-button {
+  position: absolute !important;
+
+  top: 2% !important;
+  left: 36% !important;
+  right: auto !important;
+
+  width: 10cqw !important;
+  min-width: 0 !important;
+
+  min-height: 0 !important;
+  height: 3.5cqw !important;
+
+  padding: 0.5cqw !important;
+
+  font-size: 1cqw !important;
+
+  z-index: 20;
+}
+
+/* Fortschrittsanzeige */
+.office-hallway .individual-perspective-indicator {
+  position: absolute !important;
+
+  top: 2% !important;
+  right: 1% !important;
+
+  max-width: 35%;
+
+  padding: 0.5cqw 1cqw !important;
+
+  font-size: 1cqw !important;
+
+  transform: none !important;
+}
+
+/* Fortschrittssymbole */
+.office-hallway .perspective-bubble {
+  width: 2.5cqw !important;
+  height: 2.5cqw !important;
+
+  font-size: 1cqw !important;
+}
