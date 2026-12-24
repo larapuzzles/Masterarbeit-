@@ -1,6 +1,5 @@
-import { useEffect, useState, type FormEvent } from "react";
+import { useState, type FormEvent } from "react";
 import OfficeHallway from "./components/OfficeHallway";
-import { GAME_CONFIG } from "./data/gameConfig";
 import "./App.css";
 
 type StatName = "trust" | "motivation" | "results" | "safety";
@@ -409,38 +408,86 @@ export default function App() {
   const [screen, setScreen] = useState<Screen>("home");
   const [mode, setMode] = useState<Mode>("standard");
   const [activeCase, setActiveCase] = useState<LeadershipCase | null>(null);
-  const [selectedOption, setSelectedOption] = useState<DecisionOption | null>(null);
   const [contact, setContact] = useState<Colleague | null>(null);
-  const [stats, setStats] = useState<Stats>(INITIAL_STATS);
+  const [stats] = useState<Stats>(INITIAL_STATS);
   const [experience, setExperience] = useState(0);
   const [completedCases, setCompletedCases] = useState<string[]>([]);
   const [customCase, setCustomCase] = useState<LeadershipCase | null>(null);
-  const [timeLeft, setTimeLeft] = useState<number>(GAME_CONFIG.timer.durationSeconds);
-  const [timedOut, setTimedOut] = useState(false);
+  const [draftSolution, setDraftSolution] = useState("");
+  const [submittedSolution, setSubmittedSolution] = useState<string | null>(null);
+  const [ratings, setRatings] = useState<Record<number, number>>({});
+  const [savedMessage, setSavedMessage] = useState("");
 
-  useEffect(() => {
-    if (screen !== "scene" || selectedOption || timedOut || !GAME_CONFIG.timer.enabled) {
-      return;
+  const reflectionItems = [
+    "Die Rückmeldung hat mich dazu angeregt, meine ursprüngliche Entscheidung zu hinterfragen.",
+    "Durch die Rückmeldung habe ich neue Perspektiven auf die Situation gewonnen.",
+    "Die Rückmeldung hat mir geholfen, mögliche Konsequenzen meines Handelns besser zu verstehen.",
+    "Durch die Rückmeldung habe ich neue Handlungsmöglichkeiten erkannt.",
+    "Die Rückmeldung war für meine persönliche Führungspraxis hilfreich.",
+  ];
+
+  function resetReflection() {
+    setDraftSolution("");
+    setSubmittedSolution(null);
+    setRatings({});
+    setSavedMessage("");
+  }
+
+  // Nur Demo: keine API, keine KI-Auswertung und keine Bewertung von Führungskompetenz.
+  function demoReflection(solution: string, item: LeadershipCase) {
+    const text = solution.toLocaleLowerCase("de-DE");
+    const mentionsTalk = /gespräch|sprechen|reden|anhören|zuhören|fragen/.test(text);
+    const mentionsSeparate = /trenn|einzeln|separat|unterbrech|ruhig|raum/.test(text);
+    return {
+      approach: mentionsTalk
+        ? "Dein Vorschlag sieht ein Gespräch vor. Überlege, wie du beiden Beteiligten gleich viel Raum gibst und Beobachtungen von Vermutungen trennst."
+        : "Du beschreibst einen eigenen Handlungsansatz. Überlege, wie du die Sichtweisen der Beteiligten vor einer endgültigen Entscheidung erfragen könntest.",
+      perspectives: `Aus Sicht der beteiligten Personen kann wichtig sein, dass ihre Anliegen gehört werden. Welche unterschiedlichen Erwartungen könnten bei „${item.title}“ bestehen?`,
+      consequences: mentionsSeparate
+        ? "Eine räumliche Trennung oder Unterbrechung kann die unmittelbare Situation beruhigen. Offen bleibt, wie die Ursachen anschließend gemeinsam geklärt werden."
+        : "Dein Vorgehen kann Orientierung geben. Es könnte aber auch unbeabsichtigte Reaktionen auslösen, wenn Beteiligte sich nicht ausreichend gehört fühlen.",
+      alternatives: "Eine weitere Möglichkeit wäre, zunächst die Sichtweisen getrennt oder nacheinander zu erheben und anschließend einen gemeinsamen nächsten Schritt zu vereinbaren.",
+    };
+  }
+
+  function submitSolution(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const value = draftSolution.trim();
+    if (value.length < 20) return;
+    setSubmittedSolution(value);
+    setRatings({});
+  }
+
+  function finishReflection(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (!activeCase || reflectionItems.some((_, index) => !ratings[index])) return;
+    const record = {
+      mode,
+      caseId: activeCase.id,
+      caseTitle: activeCase.title,
+      timestamp: new Date().toISOString(),
+      answers: reflectionItems.map((item, index) => ({ item, value: ratings[index] })),
+    };
+    try {
+      const key = "leadership-journey-demo-ratings-v1";
+      const old = JSON.parse(localStorage.getItem(key) || "[]") as unknown;
+      const entries = Array.isArray(old) ? old : [];
+      localStorage.setItem(key, JSON.stringify([...entries, record]));
+    } catch {
+      // Private Browsermodi können localStorage blockieren.
+      setSavedMessage("Lokales Speichern war nicht möglich. Die Bewertung wurde nur in dieser Sitzung abgeschlossen.");
     }
-
-    const timerId = window.setInterval(() => {
-      setTimeLeft((remaining) => {
-        if (remaining <= 1) {
-          window.clearInterval(timerId);
-          setTimedOut(true);
-          return 0;
-        }
-        return remaining - 1;
-      });
-    }, 1000);
-
-    return () => window.clearInterval(timerId);
-  }, [screen, selectedOption, timedOut]);
+    setCompletedCases((previous) => previous.includes(activeCase.id) ? previous : [...previous, activeCase.id]);
+    setExperience((previous) => previous + 25);
+    setScreen("map");
+    setActiveCase(null);
+    resetReflection();
+  }
 
   function startMode(nextMode: Mode) {
     setMode(nextMode);
     setActiveCase(null);
-    setSelectedOption(null);
+    resetReflection();
     setContact(null);
     setCustomCase(null);
     setScreen("map");
@@ -449,15 +496,13 @@ export default function App() {
   function goHome() {
     setScreen("home");
     setActiveCase(null);
-    setSelectedOption(null);
+    resetReflection();
     setContact(null);
   }
 
   function enterStandardCase(item: LeadershipCase) {
     setActiveCase(item);
-    setSelectedOption(null);
-    setTimeLeft(GAME_CONFIG.timer.durationSeconds);
-    setTimedOut(false);
+    resetReflection();
     setScreen("scene");
   }
 
@@ -526,49 +571,19 @@ export default function App() {
   function confirmCustomCase() {
     if (!customCase) return;
     setActiveCase(customCase);
-    setSelectedOption(null);
-    setTimeLeft(GAME_CONFIG.timer.durationSeconds);
-    setTimedOut(false);
+    resetReflection();
     setScreen("scene");
-  }
-
-  function chooseOption(option: DecisionOption) {
-    if (!activeCase || selectedOption || timedOut) return;
-
-    setSelectedOption(option);
-
-    setStats((previous) => {
-      const updated = { ...previous };
-
-      for (const [key, change] of Object.entries(option.changes)) {
-        const statKey = key as StatName;
-        updated[statKey] = Math.max(0, Math.min(100, updated[statKey] + (change ?? 0)));
-      }
-
-      return updated;
-    });
-
-    setExperience((previous) => previous + 25);
-    setCompletedCases((previous) =>
-      previous.includes(activeCase.id) ? previous : [...previous, activeCase.id],
-    );
   }
 
   function returnToMap() {
     setScreen("map");
     setActiveCase(null);
-    setSelectedOption(null);
-    setTimedOut(false);
+    resetReflection();
   }
 
   const level = experience >= 250 ? 3 : experience >= 100 ? 2 : 1;
   const levelName = ["", "Neue Führungskraft", "Teamgestalter*in", "Bereichsarchitekt*in"][level];
   const growth = Math.min(100, experience % 100);
-  const timerPercent = (timeLeft / GAME_CONFIG.timer.durationSeconds) * 100;
-  const timerText = `${Math.floor(timeLeft / 60)
-    .toString()
-    .padStart(2, "0")}:${(timeLeft % 60).toString().padStart(2, "0")}`;
-
   return (
     <main
       className={`app-shell app-screen-${screen}${
@@ -870,40 +885,13 @@ export default function App() {
           <button className="quiet-button back-link" onClick={returnToMap}>
             ← Zurück zum Campus
           </button>
-
           <div className="scene-header">
             <div>
               <p className="eyebrow">SITUATION · {activeCase.location.toUpperCase()}</p>
               <h1>{activeCase.title}</h1>
             </div>
-            <span className="scene-status">
-              {timedOut
-                ? "Zeit abgelaufen"
-                : selectedOption
-                  ? "Entscheidung reflektieren"
-                  : "Dein nächster Schritt"}
-            </span>
+            <span className="scene-status">{submittedSolution ? "Reflexion & Bewertung" : "Dein Vorgehen"}</span>
           </div>
-
-          <div className={`decision-timer${timeLeft <= GAME_CONFIG.timer.warningAtSeconds ? " timer-warning" : ""}`}>
-            <div className="timer-copy">
-              <span className="timer-clock" aria-hidden="true">◷</span>
-              <div>
-                <strong>{timedOut ? "Keine rechtzeitige Entscheidung" : `Noch ${timerText}`}</strong>
-                <span>
-                  {timedOut
-                    ? "Das Zögern kann die Situation beeinflussen."
-                    : timeLeft <= GAME_CONFIG.timer.warningAtSeconds
-                      ? "Noch 30 Sekunden – wähle in deinem Tempo."
-                      : "Nimm dir einen Moment für deine Entscheidung."}
-                </span>
-              </div>
-            </div>
-            <div className="timer-track" role="progressbar" aria-label="Verbleibende Entscheidungszeit" aria-valuenow={timeLeft} aria-valuemin={0} aria-valuemax={GAME_CONFIG.timer.durationSeconds}>
-              <span style={{ width: `${timerPercent}%` }} />
-            </div>
-          </div>
-
           <div className="scene-grid">
             <article className="situation-card">
               <p className="eyebrow">WAS PASSIERT?</p>
@@ -913,100 +901,62 @@ export default function App() {
               <p>{activeCase.roles}</p>
               <h2>Führungsherausforderung</h2>
               <p>{activeCase.challenge}</p>
-              <div className="role-avatars">
-                <Avatar initials="DU" color="navy" label="Du" />
-                <Avatar initials="T" color="teal" label="Teammitglied" />
-                <Avatar initials="T" color="gold" label="Team" />
-              </div>
             </article>
-
             <div className="decision-column">
-              <div className="decision-heading">
-                <span className="step-number">01</span>
-                <div>
-                  <p className="eyebrow">ENTSCHEIDUNG</p>
-                  <h2>Wie möchtest du vorgehen?</h2>
-                </div>
-              </div>
-
-              <div className="decision-list">
-                {activeCase.options.map((option, index) => (
-                  <button
-                    className={`decision-option${selectedOption === option ? " option-selected" : ""}`}
-                    key={option.label}
-                    onClick={() => chooseOption(option)}
-                    disabled={selectedOption !== null}
-                    aria-pressed={selectedOption === option}
-                  >
-                    <span className="option-index">0{index + 1}</span>
-                    <span className="option-text">{option.label}</span>
-                    <span className="option-arrow">{selectedOption === option ? "✓" : "→"}</span>
+              {!submittedSolution ? (
+                <form className="reflection-card" onSubmit={submitSolution}>
+                  <p className="eyebrow">DEINE ENTSCHEIDUNG</p>
+                  <h2>Wie würdest du in dieser Situation als Führungskraft vorgehen?</h2>
+                  <label htmlFor="free-solution">Beschreibe dein Vorgehen in eigenen Worten.</label>
+                  <textarea id="free-solution" rows={8} maxLength={2500} minLength={20}
+                    required value={draftSolution} onChange={(event) => setDraftSolution(event.target.value)}
+                    placeholder="Ich würde zunächst ..." />
+                  <p className="mini-note">Mindestens 20 Zeichen. Bitte keine identifizierenden Angaben eingeben.</p>
+                  <button type="submit" className="primary-button" disabled={draftSolution.trim().length < 20}>
+                    Meine Entscheidung reflektieren
                   </button>
-                ))}
-              </div>
-
-              {timedOut && (
-                <div className="consequence-card timeout-card" aria-live="polite">
-                  <p className="eyebrow">ZEITABLAUF · MÖGLICHE FOLGE</p>
-                  <p>
-                    Während keine Entscheidung getroffen wird, können sich Erwartungen
-                    verfestigen oder andere Beteiligte selbst handeln. Das ist keine
-                    Bewertung – es ist ein möglicher Verlauf dieser Situation.
-                  </p>
-                  <div className="reflection-box">
-                    <b>Kurze Reflexion</b>
-                    <span>Was hat dich in diesem Moment zögern lassen?</span>
+                </form>
+              ) : (
+                <>
+                  <div className="reflection-card" aria-live="polite">
+                    <p className="eyebrow">DEMO · BEISPIELRÜCKMELDUNG</p>
+                    <h2>Reflexion deiner Entscheidung</h2>
+                    <p className="mini-note">Diese Rückmeldung wird für die Demo regelbasiert erstellt. Es ist noch keine echte KI angeschlossen.</p>
+                    <h3>Dein Vorgehen</h3><p className="preserve-lines">{submittedSolution}</p>
+                    <h3>Einordnung</h3><p>{demoReflection(submittedSolution, activeCase).approach}</p>
+                    <h3>Perspektivwechsel</h3><p>{demoReflection(submittedSolution, activeCase).perspectives}</p>
+                    <h3>Mögliche Konsequenzen</h3><p>{demoReflection(submittedSolution, activeCase).consequences}</p>
+                    <h3>Weitere Handlungsmöglichkeit</h3><p>{demoReflection(submittedSolution, activeCase).alternatives}</p>
                   </div>
-                  <button className="primary-button return-button" onClick={returnToMap}>
-                    Zurück ins Unternehmen
-                  </button>
-                </div>
-              )}
-
-              {selectedOption && (
-                <div className="consequence-card" aria-live="polite">
-                  <p className="eyebrow">MÖGLICHER VERLAUF</p>
-                  <p>{selectedOption.impact}</p>
-
-                  <div className="impact-list">
-                    {(Object.entries(selectedOption.changes) as [StatName, number][]).map(
-                      ([key, value]) => {
-                        const labels: Record<StatName, string> = {
-                          trust: "Vertrauen",
-                          motivation: "Motivation",
-                          results: "Zielerreichung",
-                          safety: "Sicherheit",
-                        };
-
-                        return (
-                          <span
-                            className={value >= 0 ? "impact-positive" : "impact-negative"}
-                            key={key}
-                          >
-                            {labels[key]} {value >= 0 ? "+" : ""}{value}
-                          </span>
-                        );
-                      },
-                    )}
-                  </div>
-
-                  <div className="reflection-box">
-                    <b>Perspektivwechsel</b>
-                    <span>{selectedOption.reflection}</span>
-                  </div>
-
-                  <div className="earned-points">✦ +25 Erfahrungspunkte</div>
-                  <button className="primary-button return-button" onClick={returnToMap}>
-                    Zurück ins Unternehmen
-                  </button>
-                </div>
+                  <form className="reflection-card survey-card" onSubmit={finishReflection}>
+                    <p className="eyebrow">DEINE REFLEXIONSERFAHRUNG</p>
+                    <h2>Wie hilfreich war die Rückmeldung?</h2>
+                    <p>Bitte bewerte jede Aussage von 1 (trifft überhaupt nicht zu) bis 5 (trifft vollständig zu).</p>
+                    {reflectionItems.map((item, index) => (
+                      <fieldset key={item} className="survey-item">
+                        <legend>{index + 1}. {item}</legend>
+                        <div className="survey-scale">
+                          {[1, 2, 3, 4, 5].map((value) => (
+                            <label key={value}>
+                              <input type="radio" name={`reflection-${index}`} value={value}
+                                checked={ratings[index] === value} required
+                                onChange={() => setRatings((previous) => ({ ...previous, [index]: value }))} />
+                              <span>{value}</span>
+                            </label>
+                          ))}
+                        </div>
+                      </fieldset>
+                    ))}
+                    <p className="mini-note">Vorläufige, nicht validierte Demo-Items. Gespeichert werden nur Modus, Fall und Antworten lokal in diesem Browser, nicht dein Freitext.</p>
+                    <button type="submit" className="primary-button" disabled={reflectionItems.some((_, index) => !ratings[index])}>
+                      Bewertung speichern und Situation abschließen
+                    </button>
+                    {savedMessage && <p role="status">{savedMessage}</p>}
+                  </form>
+                </>
               )}
             </div>
           </div>
-
-          <p className="assessment-note">
-            Gezeigte Folgen sind mögliche Verläufe zur Reflexion – keine objektive Bewertung deiner Führungskompetenz.
-          </p>
         </section>
       )}
 
