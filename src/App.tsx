@@ -571,6 +571,35 @@ export default function App() {
 
   return (
     <main
+      {/* Smartphone-Hinweis im Hochformat */}
+
+<div
+  className="mobile-landscape-notice"
+  role="status"
+>
+  <div className="mobile-landscape-content">
+
+    <span
+      className="mobile-landscape-icon"
+      aria-hidden="true"
+    >
+      📱
+    </span>
+
+    <h2>Bitte drehe dein Smartphone</h2>
+
+    <p>
+      Für eine optimale Darstellung des Serious Games
+      verwende dein Smartphone bitte im Querformat.
+    </p>
+
+    <p>
+      Sobald du dein Smartphone drehst,
+      kannst du das Spiel fortsetzen.
+    </p>
+
+  </div>
+</div>
   className={`app-shell app-screen-${screen}${
     screen === "map" || screen === "conversation"
       ? " app-shell-hallway"
