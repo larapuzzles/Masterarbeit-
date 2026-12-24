@@ -96,10 +96,7 @@ export default function OfficeHallway({ mode, onInteract, onBack, customCaseSumm
     <section
       className={`office-hallway office-hallway-${mode}`}
       aria-label={mode === "standard" ? "Büroflur mit Führungssituationen" : "Individueller Führungsfall im Büro"}
-    ><div
-  className="mobile-landscape-notice"
-  role="status"
->
+    >
   <div className="mobile-landscape-content">
     <span
       className="mobile-landscape-icon"
