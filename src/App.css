@@ -4523,3 +4523,42 @@ body:has(.app-screen-scene) {
 
   overflow: visible !important;
 }
+/* ==========================================
+   ZURÜCK-BUTTON INDIVIDUALMODUS
+   ========================================== */
+
+/* Individuelle Falleingabe und Vorschau */
+.app-screen-form .back-link,
+.app-screen-preview .back-link {
+  display: inline-flex !important;
+
+  position: relative !important;
+
+  top: auto !important;
+  left: auto !important;
+  right: auto !important;
+
+  z-index: 100 !important;
+
+  visibility: visible !important;
+  opacity: 1 !important;
+
+  align-items: center;
+  justify-content: center;
+
+  min-height: 44px;
+
+  margin-bottom: 20px;
+  padding: 10px 16px;
+
+  border: 1px solid #8bb5c7;
+  border-radius: 9px;
+
+  background: #092b49 !important;
+  color: white !important;
+
+  font-size: 0.9rem;
+  font-weight: 700;
+
+  cursor: pointer;
+}
