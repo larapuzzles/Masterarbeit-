@@ -4078,570 +4078,133 @@ body {
   left: 36%;
   right: auto;
 }
-/* ==========================================
-   RESPONSIVE SPIELOBERFLÄCHE
-   ========================================== */
+/* ==========================================================
+   KONSOLIDIERTE RESPONSIVE REGELN
+   Büroszene: 3:2, Formulare: scrollbar, kein globales Zentrieren
+   ========================================================== */
+html, body { margin: 0; min-height: 100%; overflow-x: hidden; overflow-y: auto; }
+#root { width: 100%; min-height: 100dvh; }
 
-/* Gesamte Anwendung */
-html,
-body,
-#root {
-  width: 100%;
-  height: 100%;
-  margin: 0;
-  padding: 0;
-}
-
-/* Verhindert Scrollen der gesamten Seite */
-html,
-body {
-  overflow: hidden;
-}
-
-/* Spieloberfläche */
+/* Beide Büromodi: Bild und Hotspots haben denselben Bezugsrahmen. */
 .office-hallway {
   position: relative;
-
-  width: 100vw;
-  height: 100dvh;
-
-  max-width: 100%;
-  max-height: 100dvh;
-
-  overflow: hidden;
-}
-
-/* Hintergrundbild vollständig anzeigen */
-.office-hallway img {
-  max-width: 100%;
-  max-height: 100%;
-}
-
-/* Einheitliche Skalierung */
-.office-hallway {
-  box-sizing: border-box;
-}
-
-/* Interaktive Elemente bleiben sichtbar */
-.office-hallway .hallway-hotspot {
-  box-sizing: border-box;
-}
-
-/* Untere Navigationsleiste */
-.office-hallway .hallway-action-bar {
-  position: absolute;
-
-  bottom: 2%;
-  left: 50%;
-
-  transform: translateX(-50%);
-
-  width: min(75%, 950px);
-  max-width: 95%;
-
-  z-index: 15;
-}
-
-/* Obere Navigation */
-.office-hallway .hallway-back-button {
-  position: absolute;
-
-  top: 2%;
-  left: 36%;
-
-  z-index: 20;
-}
-/* ==========================================
-   KLEINERE BILDSCHIRME
-   ========================================== */
-
-@media (max-height: 800px) {
-
-  .office-hallway .hallway-action-bar {
-    bottom: 1%;
-    padding: 8px 12px;
-  }
-
-  .office-hallway .hallway-hotspot {
-    font-size: 0.85rem;
-  }
-
-  .office-hallway .hallway-back-button {
-    min-height: 36px;
-    padding: 6px 12px;
-  }
-
-  .office-hallway .individual-perspective-indicator {
-    transform: scale(0.85);
-    transform-origin: top right;
-  }
-
-}
-/* ==========================================
-   SMARTPHONE: QUERFORMAT-HINWEIS
-   ========================================== */
-
-/* Standardmäßig unsichtbar */
-.mobile-landscape-notice {
-  display: none;
-}
-
-/* Smartphones im Hochformat */
-@media screen and
-       (max-width: 600px) and
-       (orientation: portrait) {
-
-  .mobile-landscape-notice {
-    display: flex;
-
-    position: fixed;
-    inset: 0;
-
-    width: 100%;
-    height: 100dvh;
-
-    z-index: 99999;
-
-    align-items: center;
-    justify-content: center;
-
-    padding: 24px;
-    box-sizing: border-box;
-
-    background: linear-gradient(
-      145deg,
-      #061d30,
-      #0a4655
-    );
-
-    color: white;
-    text-align: center;
-  }
-
-  .mobile-landscape-content {
-    max-width: 340px;
-  }
-
-  .mobile-landscape-icon {
-    display: block;
-
-    font-size: 64px;
-    margin-bottom: 20px;
-  }
-
-  .mobile-landscape-content h2 {
-    font-size: 24px;
-    font-weight: 800;
-    margin-bottom: 16px;
-  }
-
-  .mobile-landscape-content p {
-    font-size: 15px;
-    line-height: 1.6;
-    margin-bottom: 12px;
-  }
-}
-
-/* Smartphone im Querformat */
-@media screen and
-       (max-height: 600px) and
-       (orientation: landscape) {
-
-  .mobile-landscape-notice {
-    display: none;
-  }
-
-  .office-hallway {
-    width: 100vw;
-    height: 100dvh;
-    overflow: hidden;
-  }
-
-  .office-hallway .hallway-action-bar {
-    bottom: 1%;
-    padding: 5px 10px;
-  }
-
-  .office-hallway .hallway-back-button {
-    min-height: 30px;
-    padding: 4px 10px;
-    font-size: 0.75rem;
-  }
-
-  .office-hallway .individual-perspective-indicator {
-    transform: scale(0.65);
-    transform-origin: top right;
-  }
-}
-/* ==========================================
-   RESPONSIVE SPIELFLÄCHE
-   STANDARD + INDIVIDUAL
-   ========================================== */
-
-/* Browserfenster */
-html,
-body,
-#root {
-  width: 100%;
-  min-height: 100%;
-  margin: 0;
-  padding: 0;
-}
-
-/* Spielfläche */
-.office-hallway {
-  position: relative !important;
-
-  width: min(100vw, 150dvh) !important;
-  height: auto !important;
-
-  aspect-ratio: 3 / 2;
-
+  width: min(100vw, 150dvh);
+  height: auto;
+  min-height: 0;
   max-width: 100vw;
   max-height: 100dvh;
-
-  margin: auto !important;
-  padding: 0 !important;
-
-  overflow: hidden !important;
-
-  box-sizing: border-box;
-
+  aspect-ratio: 3 / 2;
+  margin: 0 auto;
+  padding: 0;
+  overflow: hidden;
   container-type: inline-size;
 }
-
-/* Hintergrundbild */
 .office-hallway .office-hallway-image {
-  position: absolute !important;
-
-  top: 0 !important;
-  left: 0 !important;
-
-  width: 100% !important;
-  height: 100% !important;
-
-  max-width: none !important;
-  max-height: none !important;
-
-  object-fit: fill !important;
-
-  display: block;
-}
-
-/* Spieloberfläche mittig anzeigen */
-/* ==========================================
-   RESPONSIVE SPRECHBLASEN
-   ========================================== */
-
-/* Hotspot-Ebene */
-.office-hallway .hallway-hotspots {
-  position: absolute !important;
-  inset: 0 !important;
-
-  width: 100% !important;
-  height: 100% !important;
-
-  pointer-events: none;
-}
-
-/* Sprechblasen */
-.office-hallway .hallway-hotspot {
   position: absolute;
-
-  width: 22cqw !important;
-  min-width: 0 !important;
-  max-width: none !important;
-
-  min-height: 4.5cqw !important;
-  height: auto !important;
-
-  padding: 0.6cqw 1cqw !important;
-
-  font-size: 1.15cqw !important;
-
-  border-radius: 2.5cqw;
-
-  box-sizing: border-box;
-
+  inset: 0;
+  display: block;
+  width: 100%; height: 100%;
+  object-fit: fill;
+}
+.office-hallway .hallway-hotspots { position: absolute; inset: 0; pointer-events: none; }
+.office-hallway .hallway-hotspot {
+  width: 22cqw;
+  min-width: 0;
+  min-height: 4.5cqw;
+  height: auto;
+  padding: .6cqw 1cqw;
+  font-size: 1.15cqw;
   pointer-events: auto;
 }
-
-/* Beschriftungen */
-.office-hallway .hallway-hotspot-copy strong {
-  font-size: 1.15cqw !important;
-  line-height: 1.2;
-}
-
-/* Symbole */
+.office-hallway .hallway-hotspot-copy strong { font-size: 1.15cqw; line-height: 1.2; }
 .office-hallway .individual-chat-icon,
 .office-hallway .standard-location-icon {
-  width: 3cqw !important;
-  height: 3cqw !important;
-
-  min-width: 0 !important;
-
-  font-size: 1.5cqw !important;
-  flex-shrink: 0;
+  width: 3cqw; height: 3cqw; min-width: 0; font-size: 1.5cqw;
 }
-
-/* Ausgewählte Situation */
 .office-hallway .hallway-hotspot-selected {
-  border: max(1px, 0.2cqw) solid #39e8f4 !important;
-
-  box-shadow:
-    0 0 0 0.2cqw rgba(255,255,255,0.65),
-    0 0 1.5cqw rgba(0,224,255,0.65) !important;
+  border: max(1px, .2cqw) solid #39e8f4;
+  box-shadow: 0 0 0 .2cqw rgba(255,255,255,.65), 0 0 1.5cqw rgba(0,224,255,.65);
 }
-/* ==========================================
-   RESPONSIVE NAVIGATION
-   ========================================== */
-
-/* Zurück-Button */
 .office-hallway .hallway-back-button {
-  position: absolute !important;
-
-  top: 2% !important;
-  left: 36% !important;
-  right: auto !important;
-
-  width: 10cqw !important;
-  min-width: 0 !important;
-
-  min-height: 0 !important;
-  height: 3.5cqw !important;
-
-  padding: 0.5cqw !important;
-
-  font-size: 1cqw !important;
-
-  z-index: 20;
+  top: 2%; left: 36%; right: auto;
+  width: 10cqw; min-width: 0; min-height: 0; height: 3.5cqw;
+  padding: .5cqw; font-size: 1cqw; z-index: 20;
 }
-
-/* Fortschrittsanzeige */
 .office-hallway .individual-perspective-indicator {
-  position: absolute !important;
-
-  top: 2% !important;
-  right: 1% !important;
-
-  max-width: 35%;
-
-  padding: 0.5cqw 1cqw !important;
-
-  font-size: 1cqw !important;
-
-  transform: none !important;
+  top: 2%; right: 1%; max-width: 35%;
+  padding: .5cqw 1cqw; font-size: 1cqw; transform: none;
 }
-
-/* Fortschrittssymbole */
 .office-hallway .perspective-bubble {
-  width: 2.5cqw !important;
-  height: 2.5cqw !important;
-
-  font-size: 1cqw !important;
+  width: 2.5cqw; height: 2.5cqw; font-size: 1cqw;
 }
-/* ==========================================
-   RESPONSIVE AKTIONSLEISTE
-   ========================================== */
-
 .office-hallway .hallway-action-bar {
-  position: absolute !important;
-
-  bottom: 2% !important;
-  left: 50% !important;
-
-  transform: translateX(-50%) !important;
-
-  width: 65% !important;
-  max-width: 65% !important;
-
-  padding: 0.8cqw !important;
-  gap: 1.5cqw !important;
-
-  box-sizing: border-box;
+  bottom: 2%; left: 50%; right: auto;
+  transform: translateX(-50%);
+  width: 65%; max-width: 65%; padding: .8cqw; gap: 1.5cqw;
 }
-
-/* Beide Aktionsbuttons */
 .office-hallway .hallway-primary-action,
 .office-hallway .hallway-secondary-action {
-  min-width: 0 !important;
-  min-height: 0 !important;
-
-  height: 4.5cqw !important;
-
-  padding: 0.5cqw 1cqw !important;
-
-  font-size: 1.3cqw !important;
-
-  border-radius: 0.8cqw;
-
-  white-space: nowrap;
-}
-/* ==========================================
-   RESPONSIVE FALLBEARBEITUNG
-   ========================================== */
-
-/* Eingabe, Vorschau und Fallbearbeitung */
-body:has(.app-screen-form),
-body:has(.app-screen-preview),
-body:has(.app-screen-scene) {
-  overflow-x: hidden !important;
-  overflow-y: auto !important;
+  min-width: 0; min-height: 0; height: 4.5cqw;
+  padding: .5cqw 1cqw; font-size: 1.3cqw;
+  border-radius: .8cqw; white-space: nowrap;
 }
 
-/* Anwendungscontainer */
-.app-screen-form,
-.app-screen-preview,
-.app-screen-scene {
-  display: block !important;
-
-  width: 100% !important;
-  min-height: 100dvh !important;
-  height: auto !important;
-
-  max-width: none !important;
-
-  padding: 0 24px 24px !important;
-
-  overflow: visible !important;
+/* Eingabe, Vorschau und Entscheidungen sind eigenständige, scrollbar Seiten. */
+.app-screen-form, .app-screen-preview, .app-screen-scene {
+  display: block;
+  position: relative;
+  width: 100%; min-height: 100dvh; height: auto;
+  margin: 0 auto; padding: 0 24px 30px;
+  overflow: visible;
 }
-
-/* Eingabe- und Bearbeitungsbereiche */
 .app-screen-form .form-page,
 .app-screen-preview .form-page,
 .app-screen-scene .scene-page {
-  width: min(1100px, 100%) !important;
-  max-width: 100%;
-
-  margin: 0 auto !important;
-  padding: 20px 0 32px !important;
-
-  overflow: visible !important;
+  position: relative; top: auto;
+  width: min(1100px, 100%); height: auto;
+  margin: 0 auto; padding: 20px 0 32px;
+  transform: none; overflow: visible;
 }
-/* ==========================================
-   ZURÜCK-BUTTON INDIVIDUALMODUS
-   ========================================== */
-
-/* Individuelle Falleingabe und Vorschau */
-.app-screen-form .back-link,
-.app-screen-preview .back-link {
-  display: inline-flex !important;
-
-  position: relative !important;
-
-  top: auto !important;
-  left: auto !important;
-  right: auto !important;
-
-  z-index: 100 !important;
-
-  visibility: visible !important;
-  opacity: 1 !important;
-
-  align-items: center;
-  justify-content: center;
-
-  min-height: 44px;
-
-  margin-bottom: 20px;
-  padding: 10px 16px;
-
-  border: 1px solid #8bb5c7;
-  border-radius: 9px;
-
-  background: #092b49 !important;
-  color: white !important;
-
-  font-size: 0.9rem;
-  font-weight: 700;
-
-  cursor: pointer;
-}
-/* ==========================================
-   INDIVIDUALMODUS:
-   OBEREN SEITENBEREICH WIEDERHERSTELLEN
-   ========================================== */
-
-/* Eingabe- und Vorschauseite */
-body:has(.app-screen-form),
-body:has(.app-screen-preview) {
-  overflow-x: hidden !important;
-  overflow-y: auto !important;
+.app-screen-form .back-link, .app-screen-preview .back-link {
+  display: inline-flex; position: relative;
+  top: auto; left: auto; right: auto;
+  visibility: visible; opacity: 1; z-index: 20;
+  min-height: 44px; align-items: center; justify-content: center;
+  margin: 0 0 20px; padding: 10px 16px;
+  border: 1px solid #8bb5c7; border-radius: 9px;
+  background: #092b49; color: white; font-size: .9rem; font-weight: 700;
 }
 
-/* Hauptcontainer nicht vertikal zentrieren */
-#root:has(.app-screen-form),
-#root:has(.app-screen-preview) {
-  display: block !important;
-
-  width: 100%;
-  height: auto !important;
-  min-height: 100dvh;
-
-  overflow: visible !important;
+/* Hinweis wird in App.tsx einmal direkt unter <main> eingefügt. */
+.mobile-landscape-notice { display: none; }
+@media screen and (max-width: 700px) and (orientation: portrait) {
+  .mobile-landscape-notice {
+    display: flex; position: fixed; inset: 0; z-index: 999999;
+    width: 100vw; height: 100dvh; padding: 24px;
+    align-items: center; justify-content: center;
+    box-sizing: border-box;
+    background: linear-gradient(145deg, #061d30, #0a4655);
+    color: white; text-align: center;
+  }
+  .mobile-landscape-content { max-width: 340px; }
+  .mobile-landscape-icon { display: block; margin-bottom: 20px; font-size: 60px; }
+  .mobile-landscape-content h2 { color: white; font-size: 24px; margin-bottom: 16px; }
+  .mobile-landscape-content p { color: #e4f3f5; font-size: 15px; line-height: 1.6; }
 }
-
-/* Eingabeseite und Vorschau */
-.app-screen-form,
-.app-screen-preview {
-  display: block !important;
-
-  position: relative !important;
-
-  width: 100% !important;
-  height: auto !important;
-  min-height: 100dvh !important;
-
-  margin: 0 auto !important;
-  padding: 0 24px 30px !important;
-
-  overflow: visible !important;
+@media screen and (max-height: 500px) and (orientation: landscape) {
+  .office-hallway { width: min(100vw, 150dvh); }
+  .office-hallway .hallway-action-bar { bottom: 1%; }
+  .app-screen-form .case-form, .app-screen-scene .scene-grid { grid-template-columns: 1fr; }
 }
-
-/* Inhalt immer oben beginnen lassen */
-.app-screen-form .form-page,
-.app-screen-preview .form-page {
-  position: relative !important;
-
-  top: auto !important;
-
-  width: min(1100px, 100%) !important;
-
-  height: auto !important;
-  min-height: 0 !important;
-
-  margin: 0 auto !important;
-  padding: 20px 0 30px !important;
-
-  transform: none !important;
-
-  overflow: visible !important;
-}
-
-/* Zurück-Button */
-.app-screen-form .back-link,
-.app-screen-preview .back-link {
-  display: inline-flex !important;
-
-  position: relative !important;
-
-  margin: 0 0 20px !important;
-
-  visibility: visible !important;
-  opacity: 1 !important;
-
-  z-index: 20;
-}
-
-/* Smartphone */
 @media (max-width: 760px) {
-  .app-screen-form,
-  .app-screen-preview {
-    padding: 0 14px 24px !important;
+  .app-screen-form, .app-screen-preview, .app-screen-scene { padding: 0 14px 24px; }
+  .app-screen-form .case-form { grid-template-columns: 1fr; padding: 14px; gap: 12px; }
+  .app-screen-form .case-form label, .app-screen-form .case-form button { grid-column: 1 / -1; }
+  .app-screen-form .case-form input, .app-screen-form .case-form textarea {
+    width: 100%; min-width: 0; font-size: 16px;
   }
-
-  .app-screen-form .form-page,
-  .app-screen-preview .form-page {
-    padding-top: 16px !important;
-  }
+  .app-screen-form .case-form button[type="submit"] { width: 100%; min-height: 46px; }
+  .app-screen-preview .conversation-actions { flex-direction: column; }
+  .app-screen-preview .conversation-actions button { width: 100%; }
+  .app-screen-scene .scene-grid { grid-template-columns: 1fr; }
 }
