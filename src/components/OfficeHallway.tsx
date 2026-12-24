@@ -97,27 +97,6 @@ export default function OfficeHallway({ mode, onInteract, onBack, customCaseSumm
       className={`office-hallway office-hallway-${mode}`}
       aria-label={mode === "standard" ? "Büroflur mit Führungssituationen" : "Individueller Führungsfall im Büro"}
     >
-  <div className="mobile-landscape-content">
-    <span
-      className="mobile-landscape-icon"
-      aria-hidden="true"
-    >
-      📱
-    </span>
-
-    <h2>Bitte drehe dein Smartphone</h2>
-
-    <p>
-      Für eine optimale Darstellung des Serious Games
-      verwende dein Smartphone bitte im Querformat.
-    </p>
-
-    <p>
-      Sobald du dein Gerät drehst, kannst du
-      das Spiel fortsetzen.
-    </p>
-  </div>
-</div>
       <img
         className="office-hallway-image"
         src={mode === "standard" ? hallwayImage : individualHallwayImage}
