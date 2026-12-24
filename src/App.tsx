@@ -417,6 +417,10 @@ export default function App() {
   const [submittedSolution, setSubmittedSolution] = useState<string | null>(null);
   const [ratings, setRatings] = useState<Record<number, number>>({});
   const [savedMessage, setSavedMessage] = useState("");
+  const [aiLoading, setAiLoading] = useState(false);
+  const [aiProgress, setAiProgress] = useState("");
+  const [aiError, setAiError] = useState("");
+  const [aiReflection, setAiReflection] = useState<string | null>(null);
 
   const reflectionItems = [
     "Die Rückmeldung hat mich dazu angeregt, meine ursprüngliche Entscheidung zu hinterfragen.",
@@ -429,33 +433,49 @@ export default function App() {
   function resetReflection() {
     setDraftSolution("");
     setSubmittedSolution(null);
+    setAiReflection(null);
+    setAiError("");
+    setAiLoading(false);
     setRatings({});
     setSavedMessage("");
   }
 
-  // Nur Demo: keine API, keine KI-Auswertung und keine Bewertung von Führungskompetenz.
-  function demoReflection(solution: string, item: LeadershipCase) {
-    const text = solution.toLocaleLowerCase("de-DE");
-    const mentionsTalk = /gespräch|sprechen|reden|anhören|zuhören|fragen/.test(text);
-    const mentionsSeparate = /trenn|einzeln|separat|unterbrech|ruhig|raum/.test(text);
-    return {
-      approach: mentionsTalk
-        ? "Dein Vorschlag sieht ein Gespräch vor. Überlege, wie du beiden Beteiligten gleich viel Raum gibst und Beobachtungen von Vermutungen trennst."
-        : "Du beschreibst einen eigenen Handlungsansatz. Überlege, wie du die Sichtweisen der Beteiligten vor einer endgültigen Entscheidung erfragen könntest.",
-      perspectives: `Aus Sicht der beteiligten Personen kann wichtig sein, dass ihre Anliegen gehört werden. Welche unterschiedlichen Erwartungen könnten bei „${item.title}“ bestehen?`,
-      consequences: mentionsSeparate
-        ? "Eine räumliche Trennung oder Unterbrechung kann die unmittelbare Situation beruhigen. Offen bleibt, wie die Ursachen anschließend gemeinsam geklärt werden."
-        : "Dein Vorgehen kann Orientierung geben. Es könnte aber auch unbeabsichtigte Reaktionen auslösen, wenn Beteiligte sich nicht ausreichend gehört fühlen.",
-      alternatives: "Eine weitere Möglichkeit wäre, zunächst die Sichtweisen getrennt oder nacheinander zu erheben und anschließend einen gemeinsamen nächsten Schritt zu vereinbaren.",
-    };
-  }
-
-  function submitSolution(event: FormEvent<HTMLFormElement>) {
+  // WebLLM: echtes Sprachmodell, lokal im Browser; kein API-Schluessel.
+  async function submitSolution(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const value = draftSolution.trim();
-    if (value.length < 20) return;
-    setSubmittedSolution(value);
-    setRatings({});
+    if (value.length < 20 || !activeCase || aiLoading) return;
+    setAiLoading(true);
+    setAiError("");
+    setAiProgress("KI wird vorbereitet. Beim ersten Mal wird das Modell heruntergeladen ...");
+    setAiReflection(null);
+    try {
+      if (!("gpu" in navigator)) throw new Error("WebGPU wird in diesem Browser nicht unterstuetzt.");
+      const url = "https://esm.run/@mlc-ai/web-llm";
+      const webllm = await import(/* @vite-ignore */ url);
+      const engine = await webllm.CreateMLCEngine(
+        "Llama-3.2-1B-Instruct-q4f16_1-MLC",
+        { initProgressCallback: (p: { text?: string }) => setAiProgress(p.text || "Modell wird geladen ...") }
+      );
+      const response = await engine.chat.completions.create({
+        messages: [
+          { role: "system", content: "Du bist ein reflektierender Lernbegleiter fuer Fuehrungskraefte. Antworte ausschliesslich auf Deutsch. Keine Noten, keine Bewertung der Person, keine Diagnosen. Gib eine einmalige, konkrete und respektvolle Reflexion. Nutze genau vier kurze Abschnitte mit den Ueberschriften: Einordnung, Perspektivwechsel, Moegliche Konsequenzen, Weitere Handlungsmoeglichkeiten. Beziehe dich konkret auf die Entscheidung. Keine Rueckfrage und kein Dialog. Erfinde keine Fakten." },
+          { role: "user", content: `Fuehrungssituation: ${activeCase.title}\n${activeCase.situation}\nRollen: ${activeCase.roles}\nHerausforderung: ${activeCase.challenge}\nMeine Entscheidung: ${value}\nBitte reflektiere mein Vorgehen in vier Abschnitten.` }
+        ],
+        temperature: 0.4,
+        max_tokens: 650
+      });
+      const answer = response.choices?.[0]?.message?.content?.trim();
+      if (!answer) throw new Error("Das Modell hat keine Rueckmeldung geliefert.");
+      setAiReflection(answer);
+      setSubmittedSolution(value);
+      setRatings({});
+    } catch (error) {
+      setAiError(error instanceof Error ? error.message : "KI konnte nicht gestartet werden.");
+    } finally {
+      setAiLoading(false);
+      setAiProgress("");
+    }
   }
 
   function finishReflection(event: FormEvent<HTMLFormElement>) {
@@ -912,21 +932,20 @@ export default function App() {
                     required value={draftSolution} onChange={(event) => setDraftSolution(event.target.value)}
                     placeholder="Ich würde zunächst ..." />
                   <p className="mini-note">Mindestens 20 Zeichen. Bitte keine identifizierenden Angaben eingeben.</p>
-                  <button type="submit" className="primary-button" disabled={draftSolution.trim().length < 20}>
-                    Meine Entscheidung reflektieren
+                  <button type="submit" className="primary-button" disabled={draftSolution.trim().length < 20 || aiLoading}>
+                    {aiLoading ? "KI erstellt die Reflexion ..." : "Meine Entscheidung reflektieren"}
                   </button>
+                  {aiLoading && <p role="status" className="mini-note">{aiProgress}</p>}
+                  {aiError && <p role="alert" className="mini-note">KI-Fehler: {aiError}. Bitte erneut versuchen.</p>}
                 </form>
               ) : (
                 <>
                   <div className="reflection-card" aria-live="polite">
-                    <p className="eyebrow">DEMO · BEISPIELRÜCKMELDUNG</p>
+                    <p className="eyebrow">KI-REFLEXION · WEBLLM (LOKAL)</p>
                     <h2>Reflexion deiner Entscheidung</h2>
-                    <p className="mini-note">Diese Rückmeldung wird für die Demo regelbasiert erstellt. Es ist noch keine echte KI angeschlossen.</p>
+                    <p className="mini-note">Diese Rueckmeldung wurde durch ein Sprachmodell auf deinem Geraet generiert. Sie kann Fehler enthalten.</p>
                     <h3>Dein Vorgehen</h3><p className="preserve-lines">{submittedSolution}</p>
-                    <h3>Einordnung</h3><p>{demoReflection(submittedSolution, activeCase).approach}</p>
-                    <h3>Perspektivwechsel</h3><p>{demoReflection(submittedSolution, activeCase).perspectives}</p>
-                    <h3>Mögliche Konsequenzen</h3><p>{demoReflection(submittedSolution, activeCase).consequences}</p>
-                    <h3>Weitere Handlungsmöglichkeit</h3><p>{demoReflection(submittedSolution, activeCase).alternatives}</p>
+                    <h3>KI-Rueckmeldung</h3><p className="preserve-lines">{aiReflection}</p>
                   </div>
                   <form className="reflection-card survey-card" onSubmit={finishReflection}>
                     <p className="eyebrow">DEINE REFLEXIONSERFAHRUNG</p>
