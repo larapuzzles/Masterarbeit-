@@ -4334,3 +4334,66 @@ body,
   align-items: center;
   justify-content: center;
 }
+/* ==========================================
+   RESPONSIVE SPRECHBLASEN
+   ========================================== */
+
+/* Hotspot-Ebene */
+.office-hallway .hallway-hotspots {
+  position: absolute !important;
+  inset: 0 !important;
+
+  width: 100% !important;
+  height: 100% !important;
+
+  pointer-events: none;
+}
+
+/* Sprechblasen */
+.office-hallway .hallway-hotspot {
+  position: absolute;
+
+  width: 22cqw !important;
+  min-width: 0 !important;
+  max-width: none !important;
+
+  min-height: 4.5cqw !important;
+  height: auto !important;
+
+  padding: 0.6cqw 1cqw !important;
+
+  font-size: 1.15cqw !important;
+
+  border-radius: 2.5cqw;
+
+  box-sizing: border-box;
+
+  pointer-events: auto;
+}
+
+/* Beschriftungen */
+.office-hallway .hallway-hotspot-copy strong {
+  font-size: 1.15cqw !important;
+  line-height: 1.2;
+}
+
+/* Symbole */
+.office-hallway .individual-chat-icon,
+.office-hallway .standard-location-icon {
+  width: 3cqw !important;
+  height: 3cqw !important;
+
+  min-width: 0 !important;
+
+  font-size: 1.5cqw !important;
+  flex-shrink: 0;
+}
+
+/* Ausgewählte Situation */
+.office-hallway .hallway-hotspot-selected {
+  border: max(1px, 0.2cqw) solid #39e8f4 !important;
+
+  box-shadow:
+    0 0 0 0.2cqw rgba(255,255,255,0.65),
+    0 0 1.5cqw rgba(0,224,255,0.65) !important;
+}
