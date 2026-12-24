@@ -570,7 +570,13 @@ export default function App() {
     .padStart(2, "0")}:${(timeLeft % 60).toString().padStart(2, "0")}`;
 
   return (
-    <main className={`app-shell${screen === "map" || screen === "conversation" ? " app-shell-hallway" : ""}`}>
+    <main
+  className={`app-shell app-screen-${screen}${
+    screen === "map" || screen === "conversation"
+      ? " app-shell-hallway"
+      : ""
+  }`}
+>
       <header className="topbar">
         <button className="brand" onClick={goHome} aria-label="Zur Startseite">
           <span className="brand-mark">L</span>
