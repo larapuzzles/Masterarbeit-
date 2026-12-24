@@ -4177,3 +4177,99 @@ body {
   }
 
 }
+/* ==========================================
+   SMARTPHONE: QUERFORMAT-HINWEIS
+   ========================================== */
+
+/* Standardmäßig unsichtbar */
+.mobile-landscape-notice {
+  display: none;
+}
+
+/* Smartphones im Hochformat */
+@media screen and
+       (max-width: 600px) and
+       (orientation: portrait) {
+
+  .mobile-landscape-notice {
+    display: flex;
+
+    position: fixed;
+    inset: 0;
+
+    width: 100%;
+    height: 100dvh;
+
+    z-index: 99999;
+
+    align-items: center;
+    justify-content: center;
+
+    padding: 24px;
+    box-sizing: border-box;
+
+    background: linear-gradient(
+      145deg,
+      #061d30,
+      #0a4655
+    );
+
+    color: white;
+    text-align: center;
+  }
+
+  .mobile-landscape-content {
+    max-width: 340px;
+  }
+
+  .mobile-landscape-icon {
+    display: block;
+
+    font-size: 64px;
+    margin-bottom: 20px;
+  }
+
+  .mobile-landscape-content h2 {
+    font-size: 24px;
+    font-weight: 800;
+    margin-bottom: 16px;
+  }
+
+  .mobile-landscape-content p {
+    font-size: 15px;
+    line-height: 1.6;
+    margin-bottom: 12px;
+  }
+}
+
+/* Smartphone im Querformat */
+@media screen and
+       (max-height: 600px) and
+       (orientation: landscape) {
+
+  .mobile-landscape-notice {
+    display: none;
+  }
+
+  .office-hallway {
+    width: 100vw;
+    height: 100dvh;
+    overflow: hidden;
+  }
+
+  .office-hallway .hallway-action-bar {
+    bottom: 1%;
+    padding: 5px 10px;
+  }
+
+  .office-hallway .hallway-back-button {
+    min-height: 30px;
+    padding: 4px 10px;
+    font-size: 0.75rem;
+  }
+
+  .office-hallway .individual-perspective-indicator {
+    transform: scale(0.65);
+    transform-origin: top right;
+  }
+}
