@@ -4445,3 +4445,40 @@ body,
 
   font-size: 1cqw !important;
 }
+/* ==========================================
+   RESPONSIVE AKTIONSLEISTE
+   ========================================== */
+
+.office-hallway .hallway-action-bar {
+  position: absolute !important;
+
+  bottom: 2% !important;
+  left: 50% !important;
+
+  transform: translateX(-50%) !important;
+
+  width: 65% !important;
+  max-width: 65% !important;
+
+  padding: 0.8cqw !important;
+  gap: 1.5cqw !important;
+
+  box-sizing: border-box;
+}
+
+/* Beide Aktionsbuttons */
+.office-hallway .hallway-primary-action,
+.office-hallway .hallway-secondary-action {
+  min-width: 0 !important;
+  min-height: 0 !important;
+
+  height: 4.5cqw !important;
+
+  padding: 0.5cqw 1cqw !important;
+
+  font-size: 1.3cqw !important;
+
+  border-radius: 0.8cqw;
+
+  white-space: nowrap;
+}
