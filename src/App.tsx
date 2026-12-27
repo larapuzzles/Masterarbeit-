@@ -1,6 +1,7 @@
-import { useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import OfficeHallway from "./components/OfficeHallway";
 import { generateReflection } from "./webllmReflection";
+import { getCredentials, rememberCredentials, registerParticipant, loadStudy, saveProgress, saveRating, type Credentials } from "./studyStorage";
 import "./App.css";
 
 type StatName = "trust" | "motivation" | "results" | "safety";
@@ -426,6 +427,94 @@ export default function App() {
   const [aiError, setAiError] = useState("");
   const [aiReflection, setAiReflection] = useState<string | null>(null);
 
+  const [credentials, setCredentials] = useState<Credentials | null>(null);
+  const [studyReady, setStudyReady] = useState(false);
+  const [studyError, setStudyError] = useState("");
+  const [savingRating, setSavingRating] = useState(false);
+  const [restoreId, setRestoreId] = useState("");
+  const [restoreToken, setRestoreToken] = useState("");
+  const [showAccess, setShowAccess] = useState(false);
+  const saveTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  // Cloud: Teilnehmer registrieren oder Spielstand laden.
+  // Freitext bleibt nur auf demselben Gerät.
+  useEffect(() => {
+    let cancelled = false;
+    async function initialize() {
+      try {
+        const creds = getCredentials() ?? await registerParticipant();
+        const result = await loadStudy(creds);
+        if (cancelled) return;
+        const progress = result.progress;
+        let local: Record<string, any> = {};
+        try { local = JSON.parse(localStorage.getItem("leadership-journey-session-v1") || "{}"); } catch { /* leer */ }
+        const sameParticipant = local.participantId === creds.participantId;
+        const nextMode: Mode = progress?.mode === "individual" ? "individual" : "standard";
+        const completed = progress ? JSON.parse(progress.completed_cases_json || "[]") : [];
+        setCredentials(creds);
+        setMode(nextMode);
+        setCompletedCases(Array.isArray(completed) ? completed : []);
+        setExperience((Array.isArray(completed) ? completed.length : 0) * 25);
+        if (sameParticipant) {
+          const savedContact = COLLEAGUES.find(c => c.id === local.contactId) ?? null;
+          const savedCustom = local.customCase as LeadershipCase | undefined;
+          const savedCase = STANDARD_CASES.find(c => c.id === local.activeCaseId) ?? (savedCustom?.id === local.activeCaseId ? savedCustom : null);
+          setContact(savedContact);
+          setCustomCase(savedCustom ?? null);
+          setFormValues(local.formValues ?? {});
+          setIndividualSolution(local.individualSolution ?? "");
+          setDraftSolution(local.draftSolution ?? "");
+          setSubmittedSolution(local.submittedSolution ?? null);
+          setAiReflection(local.aiReflection ?? null);
+          setRatings(local.ratings ?? {});
+          setActiveCase(savedCase);
+          const requested = local.screen as Screen;
+          setScreen(requested === "scene" && !savedCase ? "map" : requested === "preview" && !savedCustom ? "form" : requested === "form" && !savedContact ? "map" : requested === "conversation" && !savedContact ? "map" : ["home","map","conversation","form","preview","scene"].includes(requested) ? requested : "home");
+        } else {
+          const remoteCase = STANDARD_CASES.find(c => c.id === progress?.active_case_id) ?? null;
+          setActiveCase(remoteCase);
+          setScreen(progress?.screen === "home" ? "home" : progress?.screen === "scene" && remoteCase ? "scene" : "map");
+        }
+        setStudyReady(true);
+      } catch (error) {
+        if (!cancelled) setStudyError(error instanceof Error ? error.message : "Cloud-Verbindung fehlgeschlagen.");
+      }
+    }
+    void initialize();
+    return () => { cancelled = true; };
+  }, []);
+
+  // Lokalen Entwurf erhalten, Cloud-Spielstand ohne Freitext aktualisieren.
+  useEffect(() => {
+    if (!studyReady || !credentials) return;
+    try {
+      localStorage.setItem("leadership-journey-session-v1", JSON.stringify({
+        participantId: credentials.participantId, screen, mode,
+        activeCaseId: activeCase?.id ?? null, contactId: contact?.id ?? null,
+        customCase, formValues, individualSolution, draftSolution,
+        submittedSolution, aiReflection, ratings,
+      }));
+    } catch { /* Browser kann lokalen Speicher blockieren */ }
+    if (saveTimer.current) clearTimeout(saveTimer.current);
+    saveTimer.current = setTimeout(() => {
+      void saveProgress(credentials, { mode, screen, activeCaseId: activeCase?.id ?? null, completedCases })
+        .catch(() => setStudyError("Spielstand konnte nicht in der Cloud gespeichert werden."));
+    }, 700);
+    return () => { if (saveTimer.current) clearTimeout(saveTimer.current); };
+  }, [studyReady, credentials, screen, mode, activeCase, contact, customCase, formValues, individualSolution, draftSolution, submittedSolution, aiReflection, ratings, completedCases]);
+
+  async function restoreParticipant(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    setStudyError("");
+    const next = { participantId: restoreId.trim(), token: restoreToken.trim() };
+    try {
+      await loadStudy(next);
+      rememberCredentials(next);
+      localStorage.removeItem("leadership-journey-session-v1");
+      window.location.reload();
+    } catch (error) { setStudyError(error instanceof Error ? error.message : "Wiederherstellung fehlgeschlagen."); }
+  }
+
   const reflectionItems = [
     "Die Rückmeldung hat mich dazu angeregt, meine ursprüngliche Entscheidung zu hinterfragen.",
     "Durch die Rückmeldung habe ich neue Perspektiven auf die Situation gewonnen.",
@@ -468,30 +557,23 @@ export default function App() {
     void reflectSolution(activeCase, value);
   }
 
-  function finishReflection(event: FormEvent<HTMLFormElement>) {
+  async function finishReflection(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (!activeCase || reflectionItems.some((_, index) => !ratings[index])) return;
-    const record = {
-      mode,
-      caseId: activeCase.id,
-      caseTitle: activeCase.title,
-      timestamp: new Date().toISOString(),
-      answers: reflectionItems.map((item, index) => ({ item, value: ratings[index] })),
-    };
+    if (!activeCase || !credentials || savingRating || reflectionItems.some((_, index) => !ratings[index])) return;
+    setSavingRating(true);
+    setSavedMessage("Bewertung wird sicher gespeichert ...");
     try {
-      const key = "leadership-journey-demo-ratings-v1";
-      const old = JSON.parse(localStorage.getItem(key) || "[]") as unknown;
-      const entries = Array.isArray(old) ? old : [];
-      localStorage.setItem(key, JSON.stringify([...entries, record]));
-    } catch {
-      // Private Browsermodi können localStorage blockieren.
-      setSavedMessage("Lokales Speichern war nicht möglich. Die Bewertung wurde nur in dieser Sitzung abgeschlossen.");
-    }
-    setCompletedCases((previous) => previous.includes(activeCase.id) ? previous : [...previous, activeCase.id]);
-    setExperience((previous) => previous + 25);
-    setScreen("map");
-    setActiveCase(null);
-    resetReflection();
+      await saveRating(credentials, mode, activeCase.id, reflectionItems.map((_, index) => ratings[index]));
+      const updated = completedCases.includes(activeCase.id) ? completedCases : [...completedCases, activeCase.id];
+      await saveProgress(credentials, { mode, screen: "map", activeCaseId: null, completedCases: updated });
+      setCompletedCases(updated);
+      setExperience(updated.length * 25);
+      setScreen("map");
+      setActiveCase(null);
+      resetReflection();
+    } catch (error) {
+      setSavedMessage(error instanceof Error ? error.message : "Speichern fehlgeschlagen. Bitte erneut versuchen.");
+    } finally { setSavingRating(false); }
   }
 
   function startMode(nextMode: Mode) {
@@ -649,7 +731,31 @@ export default function App() {
         </div>
       </header>
 
-      {screen === "home" && (
+      {!studyReady && (
+        <section className="form-page" role="status">
+          <h2>Spielstand wird geladen ...</h2>
+          {studyError && <p role="alert">{studyError} Bitte prüfe die Cloudflare-Verbindung und lade die Seite neu.</p>}
+        </section>
+      )}
+      {studyReady && credentials && (
+        <section className="form-page" style={{ paddingTop: 8, paddingBottom: 8 }}>
+          <p><strong>Deine Probanden-ID:</strong> {credentials.participantId}
+            <button className="quiet-button" type="button" onClick={() => setShowAccess(v => !v)}>
+              {showAccess ? "Zugangsdaten ausblenden" : "Wiederherstellungscode anzeigen"}
+            </button>
+          </p>
+          {showAccess && <div role="note"><p>Bewahre ID und Wiederherstellungscode getrennt und sicher auf. Wer beides kennt, kann deinen Spielstand öffnen.</p><code style={{ overflowWrap: "anywhere" }}>{credentials.token}</code></div>}
+          {studyError && <p role="alert">{studyError}</p>}
+          <details><summary>Spielstand von anderem Gerät wiederherstellen</summary>
+            <form onSubmit={restoreParticipant}>
+              <label>Probanden-ID <input required value={restoreId} onChange={e => setRestoreId(e.target.value)} /></label>
+              <label>Wiederherstellungscode <input required value={restoreToken} onChange={e => setRestoreToken(e.target.value)} /></label>
+              <button className="primary-button" type="submit">Spielstand laden</button>
+            </form>
+          </details>
+        </section>
+      )}
+      {studyReady && screen === "home" && (
         <section className="welcome-screen">
           <div className="welcome-copy">
             <p className="eyebrow">Dein Unternehmen. Deine Entscheidungen.</p>
@@ -712,7 +818,7 @@ export default function App() {
         </section>
       )}
 
-      {(screen === "map" || screen === "conversation") && (
+      {studyReady && (screen === "map" || screen === "conversation") && (
         <section className="game-layout hallway-layout">
           <div className="main-column">
             <OfficeHallway mode={mode} onInteract={interactWithPlace} onBack={goHome} customCaseSummary={customCase?.challenge} customCasePlaceId={contact?.placeId} />
@@ -820,7 +926,7 @@ export default function App() {
         </section>
       )}
 
-      {screen === "form" && contact && (
+      {studyReady && screen === "form" && contact && (
         <section className="form-page">
           <button className="quiet-button back-link" onClick={() => setScreen("conversation")}>
             ← Zurück zum Gespräch
@@ -891,7 +997,7 @@ export default function App() {
         </section>
       )}
 
-      {screen === "preview" && customCase && (
+      {studyReady && screen === "preview" && customCase && (
         <section className="form-page">
           <button className="quiet-button back-link" onClick={() => setScreen("form")}>
             ← Eingabe bearbeiten
@@ -929,7 +1035,7 @@ export default function App() {
         </section>
       )}
 
-      {screen === "scene" && activeCase && (
+      {studyReady && screen === "scene" && activeCase && (
         <section className="scene-page">
           <button className="quiet-button back-link" onClick={returnToMap}>
             ← Zurück zum Campus
@@ -1008,8 +1114,8 @@ export default function App() {
                         </div>
                       </fieldset>
                     ))}
-                    <p className="mini-note">Vorläufige, nicht validierte Demo-Items. Gespeichert werden nur Modus, Fall und Antworten lokal in diesem Browser, nicht dein Freitext.</p>
-                    <button type="submit" className="primary-button" disabled={reflectionItems.some((_, index) => !ratings[index])}>
+                    <p className="mini-note">Vorläufige, nicht validierte Demo-Items. Die fünf Bewertungen werden pseudonymisiert in Cloudflare D1 gespeichert; Freitexte bleiben auf diesem Gerät.</p>
+                    <button type="submit" className="primary-button" disabled={savingRating || reflectionItems.some((_, index) => !ratings[index])}>
                       Bewertung speichern und Situation abschließen
                     </button>
                     {savedMessage && <p role="status">{savedMessage}</p>}
