@@ -420,6 +420,7 @@ export default function App() {
   const [savedMessage, setSavedMessage] = useState("");
   const [formValues, setFormValues] = useState<Record<string, string>>({});
   const [individualSolution, setIndividualSolution] = useState("");
+  const [solutionValidationError, setSolutionValidationError] = useState("");
   const [aiLoading, setAiLoading] = useState(false);
   const [aiProgress, setAiProgress] = useState("");
   const [aiError, setAiError] = useState("");
@@ -564,6 +565,11 @@ export default function App() {
       return;
     }
 
+    if (actualSolution.split(/\s+/).filter(Boolean).length < 20) {
+      setSolutionValidationError("Bitte beschreibe dein tatsächliches Vorgehen mit mindestens 20 Wörtern.");
+      return;
+    }
+    setSolutionValidationError("");
     setIndividualSolution(actualSolution);
     setCustomCase({
       id: `individual-${Date.now()}`,
@@ -583,7 +589,7 @@ export default function App() {
   }
 
   function confirmCustomCase() {
-    if (!customCase || individualSolution.trim().length < 20) return;
+    if (!customCase || individualSolution.trim().split(/\s+/).filter(Boolean).length < 20) return;
     setActiveCase(customCase);
     resetReflection();
     setScreen("scene");
@@ -824,6 +830,7 @@ export default function App() {
               const target = event.target;
               if (target instanceof HTMLInputElement || target instanceof HTMLTextAreaElement) {
                 setFormValues((previous) => ({ ...previous, [target.name]: target.value }));
+                if (target.name === "actualSolution") setSolutionValidationError("");
               }
             }}>
             <label>
@@ -860,6 +867,7 @@ export default function App() {
               Wie hast du als Führungskraft die Situation tatsächlich gelöst?
               <textarea name="actualSolution" defaultValue={formValues.actualSolution ?? ""} required maxLength={1200} rows={5} placeholder="Beschreibe dein tatsächliches Vorgehen und deine Entscheidungen." />
             </label>
+            {solutionValidationError && <p role="alert" className="privacy-warning">{solutionValidationError}</p>}
             <button className="primary-button" type="submit">Fallvorschau erstellen</button>
           </form>
 
