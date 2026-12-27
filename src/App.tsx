@@ -856,12 +856,15 @@ export default function App() {
               Welches Ziel verfolgte die Führungskraft?
               <textarea name="goal" defaultValue={formValues.goal ?? ""} required maxLength={500} rows={3} />
             </label>
+            <label>
+              Wie hast du als Führungskraft die Situation tatsächlich gelöst?
+              <textarea name="actualSolution" defaultValue={formValues.actualSolution ?? ""} required maxLength={1200} rows={5} placeholder="Beschreibe dein tatsächliches Vorgehen und deine Entscheidungen." />
+            </label>
             <button className="primary-button" type="submit">Fallvorschau erstellen</button>
           </form>
 
           <p className="local-note">
-            Die Eingabe wird in dieser Version nur im Arbeitsspeicher der Seite verarbeitet.
-            Es wird keine externe KI oder API verwendet.
+            Bitte gib nur anonymisierte Angaben ein. Für die KI-Reflexion werden deine Eingaben an den Gemini-Dienst übermittelt.
           </p>
         </section>
       )}
