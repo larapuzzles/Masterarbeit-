@@ -467,7 +467,7 @@ export default function App() {
           setSubmittedSolution(local.submittedSolution ?? null);
           setAiReflection(local.aiReflection ?? null);
           setRatings(local.ratings ?? {});
-          setActiveCase(savedCase);
+          setActiveCase(savedCase ?? null);
           const requested = local.screen as Screen;
           setScreen(requested === "scene" && !savedCase ? "map" : requested === "preview" && !savedCustom ? "form" : requested === "form" && !savedContact ? "map" : requested === "conversation" && !savedContact ? "map" : ["home","map","conversation","form","preview","scene"].includes(requested) ? requested : "home");
         } else {
