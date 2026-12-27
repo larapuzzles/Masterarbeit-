@@ -418,6 +418,8 @@ export default function App() {
   const [submittedSolution, setSubmittedSolution] = useState<string | null>(null);
   const [ratings, setRatings] = useState<Record<number, number>>({});
   const [savedMessage, setSavedMessage] = useState("");
+  const [formValues, setFormValues] = useState<Record<string, string>>({});
+  const [individualSolution, setIndividualSolution] = useState("");
   const [aiLoading, setAiLoading] = useState(false);
   const [aiProgress, setAiProgress] = useState("");
   const [aiError, setAiError] = useState("");
@@ -436,30 +438,33 @@ export default function App() {
     setSubmittedSolution(null);
     setAiReflection(null);
     setAiError("");
-    setAiLoading(false);
     setRatings({});
     setSavedMessage("");
   }
 
-  async function submitSolution(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    const value = draftSolution.trim();
-    if (value.length < 20 || !activeCase || aiLoading) return;
+  async function reflectSolution(item: LeadershipCase, solution: string) {
     setAiLoading(true);
     setAiError("");
-    setAiProgress("KI-Modell wird geladen. Der erste Download kann länger dauern.");
+    setAiProgress("KI-Reflexion wird erstellt ...");
     setAiReflection(null);
     try {
-      const answer = await generateReflection(activeCase, value, setAiProgress);
-      setAiReflection(answer);
-      setSubmittedSolution(value);
+      const result = await generateReflection(item, solution, setAiProgress);
+      setAiReflection(result);
+      setSubmittedSolution(solution);
       setRatings({});
     } catch (error) {
-      setAiError(error instanceof Error ? error.message : "KI konnte nicht geladen werden.");
+      setAiError(error instanceof Error ? error.message : "KI-Reflexion fehlgeschlagen.");
     } finally {
       setAiLoading(false);
       setAiProgress("");
     }
+  }
+
+  function submitSolution(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const value = draftSolution.trim();
+    if (value.length < 20 || !activeCase || aiLoading) return;
+    void reflectSolution(activeCase, value);
   }
 
   function finishReflection(event: FormEvent<HTMLFormElement>) {
@@ -494,6 +499,8 @@ export default function App() {
     resetReflection();
     setContact(null);
     setCustomCase(null);
+    setFormValues({});
+    setIndividualSolution("");
     setScreen("map");
   }
 
@@ -542,6 +549,7 @@ export default function App() {
     event.preventDefault();
 
     const data = new FormData(event.currentTarget);
+    setFormValues(Object.fromEntries(data.entries()) as Record<string, string>);
     const get = (key: string) => String(data.get(key) ?? "").trim();
 
     const roles = get("roles");
@@ -550,11 +558,13 @@ export default function App() {
     const decision = get("decision");
     const uncertainty = get("uncertainty");
     const goal = get("goal");
+    const actualSolution = get("actualSolution");
 
-    if (![roles, challenge, context, decision, uncertainty, goal].every(Boolean)) {
+    if (![roles, challenge, context, decision, uncertainty, goal, actualSolution].every(Boolean)) {
       return;
     }
 
+    setIndividualSolution(actualSolution);
     setCustomCase({
       id: `individual-${Date.now()}`,
       title: "Deine Führungssituation",
@@ -573,10 +583,11 @@ export default function App() {
   }
 
   function confirmCustomCase() {
-    if (!customCase) return;
+    if (!customCase || individualSolution.trim().length < 20) return;
     setActiveCase(customCase);
     resetReflection();
     setScreen("scene");
+    void reflectSolution(customCase, individualSolution.trim());
   }
 
   function returnToMap() {
@@ -808,11 +819,18 @@ export default function App() {
             Bitte keine Namen, Unternehmensnamen, Gesundheitsdaten oder andere identifizierbare Informationen eingeben.
           </p>
 
-          <form className="case-form" onSubmit={makeCustomPreview}>
+          <form className="case-form" onSubmit={makeCustomPreview}
+            onChange={(event) => {
+              const target = event.target;
+              if (target instanceof HTMLInputElement || target instanceof HTMLTextAreaElement) {
+                setFormValues((previous) => ({ ...previous, [target.name]: target.value }));
+              }
+            }}>
             <label>
               Welche Rollen waren beteiligt?
               <input
                 name="roles"
+                defaultValue={formValues.roles ?? ""}
                 required
                 maxLength={180}
                 placeholder="Zum Beispiel: Führungskraft und zwei Teammitglieder"
@@ -820,30 +838,30 @@ export default function App() {
             </label>
             <label>
               Was war die zentrale Herausforderung?
-              <textarea name="challenge" required maxLength={500} rows={3} />
+              <textarea name="challenge" defaultValue={formValues.challenge ?? ""} required maxLength={500} rows={3} />
             </label>
             <label>
               Was geschah unmittelbar vor der Situation?
-              <textarea name="context" required maxLength={700} rows={3} />
+              <textarea name="context" defaultValue={formValues.context ?? ""} required maxLength={700} rows={3} />
             </label>
             <label>
               Welche Entscheidung musste getroffen werden?
-              <textarea name="decision" required maxLength={500} rows={3} />
+              <textarea name="decision" defaultValue={formValues.decision ?? ""} required maxLength={500} rows={3} />
             </label>
             <label>
               Welche Informationen waren unsicher?
-              <textarea name="uncertainty" required maxLength={500} rows={3} />
+              <textarea name="uncertainty" defaultValue={formValues.uncertainty ?? ""} required maxLength={500} rows={3} />
             </label>
             <label>
               Welches Ziel verfolgte die Führungskraft?
-              <textarea name="goal" required maxLength={500} rows={3} />
+              <textarea name="goal" defaultValue={formValues.goal ?? ""} required maxLength={500} rows={3} />
             </label>
             <button className="primary-button" type="submit">Fallvorschau erstellen</button>
           </form>
 
           <p className="local-note">
             Die Eingabe wird in dieser Version nur im Arbeitsspeicher der Seite verarbeitet.
-            Die Reflexion wird lokal im Browser durch WebLLM erstellt. Für den ersten Modelldownload ist Internet erforderlich.
+            Es wird keine externe KI oder API verwendet.
           </p>
         </section>
       )}
@@ -871,6 +889,8 @@ export default function App() {
             <p>{customCase.challenge}</p>
             <h2>Situationsbeschreibung</h2>
             <p className="preserve-lines">{customCase.situation}</p>
+            <h2>Dein tatsächliches Vorgehen</h2>
+            <p className="preserve-lines">{individualSolution}</p>
           </div>
 
           <div className="conversation-actions">
@@ -907,7 +927,18 @@ export default function App() {
               <p>{activeCase.challenge}</p>
             </article>
             <div className="decision-column">
-              {!submittedSolution ? (
+              {aiLoading ? (
+                <div className="reflection-card" role="status">
+                  <h2>KI-Reflexion wird erstellt ...</h2><p>{aiProgress}</p>
+                </div>
+              ) : aiError ? (
+                <div className="reflection-card" role="alert">
+                  <h2>Die Reflexion konnte nicht erstellt werden</h2><p>{aiError}</p>
+                  <button className="primary-button" onClick={() => activeCase && void reflectSolution(activeCase, mode === "individual" ? individualSolution : draftSolution)}>
+                    Erneut versuchen
+                  </button>
+                </div>
+              ) : !submittedSolution ? (
                 <form className="reflection-card" onSubmit={submitSolution}>
                   <p className="eyebrow">DEINE ENTSCHEIDUNG</p>
                   <h2>Wie würdest du in dieser Situation als Führungskraft vorgehen?</h2>
@@ -917,17 +948,14 @@ export default function App() {
                     placeholder="Ich würde zunächst ..." />
                   <p className="mini-note">Mindestens 20 Zeichen. Bitte keine identifizierenden Angaben eingeben.</p>
                   <button type="submit" className="primary-button" disabled={draftSolution.trim().length < 20 || aiLoading}>
-                    {aiLoading ? "KI erstellt die Reflexion ..." : "Meine Entscheidung reflektieren"}
+                    Meine Entscheidung reflektieren
                   </button>
-                  {aiLoading && <p className="mini-note" role="status">{aiProgress}</p>}
-                  {aiError && <p className="mini-note" role="alert">KI-Fehler: {aiError}. Bitte erneut versuchen.</p>}
                 </form>
               ) : (
                 <>
                   <div className="reflection-card" aria-live="polite">
-                    <p className="eyebrow">KI-REFLEXION · WEBLLM (LOKAL)</p>
+                    <p className="eyebrow">KI-REFLEXION · GEMINI</p>
                     <h2>Reflexion deiner Entscheidung</h2>
-                    <p className="mini-note">Diese Rückmeldung wurde durch ein Sprachmodell auf deinem Gerät erstellt. Sie kann Fehler enthalten.</p>
                     <h3>Dein Vorgehen</h3><p className="preserve-lines">{submittedSolution}</p>
                     <h3>KI-Rückmeldung</h3><p className="preserve-lines">{aiReflection}</p>
                   </div>
