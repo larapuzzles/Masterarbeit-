@@ -821,7 +821,7 @@ export default function App() {
       {studyReady && (screen === "map" || screen === "conversation") && (
         <section className="game-layout hallway-layout">
           <div className="main-column">
-            <OfficeHallway mode={mode} onInteract={interactWithPlace} onBack={goHome} customCaseSummary={customCase?.challenge} customCasePlaceId={contact?.placeId} />
+            <OfficeHallway mode={mode} onInteract={interactWithPlace} onBack={goHome} customCaseSummary={customCase?.challenge} customCasePlaceId={contact?.placeId} completedCases={completedCases} />
 
             {screen === "conversation" && contact && (
               <div className="conversation-panel" role="dialog" aria-labelledby="conversation-title">
