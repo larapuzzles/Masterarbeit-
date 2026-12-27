@@ -565,8 +565,22 @@ export default function App() {
       return;
     }
 
-    if (actualSolution.split(/\s+/).filter(Boolean).length < 20) {
-      setSolutionValidationError("Bitte beschreibe dein tatsächliches Vorgehen mit mindestens 20 Wörtern.");
+    const minimumWords: Record<string, number> = {
+      roles: 3, challenge: 15, context: 15, decision: 10,
+      uncertainty: 5, goal: 10, actualSolution: 20,
+    };
+    const labels: Record<string, string> = {
+      roles: "Beteiligte Rollen", challenge: "Zentrale Herausforderung",
+      context: "Was geschah unmittelbar vorher?", decision: "Welche Entscheidung musste getroffen werden?",
+      uncertainty: "Welche Informationen waren unsicher?", goal: "Welches Ziel wurde verfolgt?",
+      actualSolution: "Tatsächliches Vorgehen",
+    };
+    const insufficient = Object.entries(minimumWords).filter(([key, minimum]) =>
+      get(key).split(/\s+/).filter(Boolean).length < minimum
+    );
+    if (insufficient.length) {
+      setSolutionValidationError("Bitte ergänze folgende Angaben vor der Fallvorschau: " +
+        insufficient.map(([key, minimum]) => `${labels[key]} (mindestens ${minimum} Wörter)`).join("; ") + ".");
       return;
     }
     setSolutionValidationError("");
@@ -830,7 +844,7 @@ export default function App() {
               const target = event.target;
               if (target instanceof HTMLInputElement || target instanceof HTMLTextAreaElement) {
                 setFormValues((previous) => ({ ...previous, [target.name]: target.value }));
-                if (target.name === "actualSolution") setSolutionValidationError("");
+                setSolutionValidationError("");
               }
             }}>
             <label>
@@ -945,6 +959,11 @@ export default function App() {
               ) : aiError ? (
                 <div className="reflection-card" role="alert">
                   <h2>Die Reflexion konnte nicht erstellt werden</h2><p>{aiError}</p>
+                  {mode === "individual" && (
+                    <button className="quiet-button" onClick={() => { setScreen("form"); setAiError(""); }}>
+                      Angaben ergänzen oder korrigieren
+                    </button>
+                  )}
                   <button className="primary-button" onClick={() => activeCase && void reflectSolution(activeCase, mode === "individual" ? individualSolution : draftSolution)}>
                     Erneut versuchen
                   </button>
