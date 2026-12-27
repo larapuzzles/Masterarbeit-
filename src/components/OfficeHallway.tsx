@@ -8,6 +8,7 @@ type OfficeHallwayProps = {
   onBack: () => void;
   customCaseSummary?: string;
   customCasePlaceId?: string;
+  completedCases?: string[];
 };
 
 type HallwayHotspot = {
@@ -80,8 +81,10 @@ const INDIVIDUAL_HOTSPOTS: HallwayHotspot[] = [
   },
 ];
 
-export default function OfficeHallway({ mode, onInteract, onBack, customCaseSummary, customCasePlaceId }: OfficeHallwayProps) {
+export default function OfficeHallway({ mode, onInteract, onBack, customCaseSummary, customCasePlaceId, completedCases = [] }: OfficeHallwayProps) {
   const hotspots = mode === "standard" ? STANDARD_HOTSPOTS : INDIVIDUAL_HOTSPOTS;
+  const caseIds: Record<string, string> = { hall: "hall-conflict", feedback: "feedback-conversation", workspace: "overload" };
+  const isDone = (spotId: string) => mode === "standard" && completedCases.includes(caseIds[spotId]);
   const [selectedId, setSelectedId] = useState(hotspots[0].id);
   const selectedIndex = Math.max(0, hotspots.findIndex((spot) => spot.id === selectedId));
   const selected = hotspots[selectedIndex];
@@ -115,9 +118,11 @@ export default function OfficeHallway({ mode, onInteract, onBack, customCaseSumm
             <span
               className={`perspective-bubble${selectedIndex === index ? " perspective-active" : ""}`}
               key={`perspective-${spot.id}`}
-              aria-hidden="true"
+              role="img"
+              aria-label={isDone(spot.id) ? `${spot.title} abgeschlossen` : `${spot.title} noch offen`}
+              style={isDone(spot.id) ? { backgroundColor: "#167b45", borderColor: "#59e29a", color: "#fff", fontWeight: 800 } : undefined}
             >
-              •••
+              {isDone(spot.id) ? "✓" : "•••"}
             </span>
           ))}
           <span className="perspective-divider" />
