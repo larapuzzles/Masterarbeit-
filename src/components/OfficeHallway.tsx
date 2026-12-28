@@ -130,8 +130,6 @@ export default function OfficeHallway({
   }
 
   function handlePrimaryAction() {
-    // Vorübergehender Klicktest
-    alert("Button funktioniert: " + selected.id);
 
     onInteract(selected.id);
   }
