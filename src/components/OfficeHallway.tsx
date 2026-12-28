@@ -129,6 +129,13 @@ export default function OfficeHallway({
     }
   }
 
+  function handlePrimaryAction() {
+    // Vorübergehender Klicktest
+    alert("Button funktioniert: " + selected.id);
+
+    onInteract(selected.id);
+  }
+
   return (
     <section
       className={`office-hallway office-hallway-${mode}`}
@@ -299,11 +306,8 @@ export default function OfficeHallway({
         <button
           type="button"
           className="hallway-primary-action"
-          onClick={() => {
-  alert("Button funktioniert: " + selected.id);
-  onInteract(selected.id);
-}}
-
+          onClick={handlePrimaryAction}
+        >
           {mode === "standard"
             ? isDone(selected.id)
               ? "Ergebnis ansehen"
