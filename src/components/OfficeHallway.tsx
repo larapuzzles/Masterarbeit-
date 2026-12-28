@@ -124,7 +124,6 @@ export default function OfficeHallway({
   function selectSpot(spotId: string) {
     setSelectedId(spotId);
 
-    // Abgeschlossene Standardfälle direkt öffnen.
     if (isDone(spotId)) {
       onInteract(spotId);
     }
@@ -154,10 +153,11 @@ export default function OfficeHallway({
         className="hallway-back-button"
         onClick={onBack}
       >
-        <span aria-hidden="true">←</span> Zurück
+        <span aria-hidden="true">←</span>
+        Zurück
       </button>
 
-      {/* Navigation mit anklickbaren Abschlussmarkierungen */}
+      {/* Fortschrittsanzeige */}
       <div
         className="individual-perspective-indicator"
         aria-label={`${
@@ -213,7 +213,7 @@ export default function OfficeHallway({
         </span>
       </div>
 
-      {/* Anklickbare Orte */}
+      {/* Führungssituationen */}
       <div
         className="hallway-hotspots"
         aria-label="Orte und Begegnungen"
@@ -225,4 +225,123 @@ export default function OfficeHallway({
           >
             <button
               type="button"
-            
+              className={`hallway-hotspot${
+                selectedId === spot.id
+                  ? " hallway-hotspot-selected"
+                  : ""
+              }`}
+              style={{
+                left: spot.left,
+                top: spot.top,
+              }}
+              onClick={() => selectSpot(spot.id)}
+              aria-pressed={selectedId === spot.id}
+              aria-label={
+                mode === "standard"
+                  ? `${spot.title}: ${
+                      isDone(spot.id)
+                        ? "Ergebnis ansehen"
+                        : spot.subtitle
+                    }`
+                  : `Mit ${spot.title} sprechen. ${spot.subtitle}`
+              }
+            >
+              <span
+                className={
+                  mode === "standard"
+                    ? "standard-location-icon"
+                    : "individual-chat-icon"
+                }
+                aria-hidden="true"
+              >
+                {mode === "standard" ? "⌖" : "•••"}
+              </span>
+
+              <span className="hallway-hotspot-copy">
+                <strong>{spot.title}</strong>
+              </span>
+            </button>
+          </div>
+        ))}
+      </div>
+
+      {/* Beschreibung der ausgewählten Situation */}
+      {(mode === "standard" || showCustomCase) && (
+        <div
+          className="hallway-scene-caption"
+          aria-live="polite"
+        >
+          <span
+            className="hallway-caption-icon"
+            aria-hidden="true"
+          >
+            {mode === "individual" ? "▱" : "⌖"}
+          </span>
+
+          <span>
+            <strong>
+              {mode === "individual"
+                ? "Mein Führungsfall"
+                : selected.title}
+            </strong>
+
+            <small>
+              {mode === "individual"
+                ? customCaseSummary
+                : selected.subtitle}
+            </small>
+          </span>
+        </div>
+      )}
+
+      {/* Untere Navigation */}
+      <div className="hallway-action-bar">
+        <button
+          type="button"
+          className="hallway-primary-action"
+          onClick={() => onInteract(selected.id)}
+        >
+          {mode === "standard"
+            ? isDone(selected.id)
+              ? "Ergebnis ansehen"
+              : "Situation bearbeiten"
+            : "Gespräch beginnen"}
+
+          <span aria-hidden="true">→</span>
+        </button>
+
+        <button
+          type="button"
+          className="hallway-secondary-action"
+          onClick={continueAlongHallway}
+        >
+          Weitergehen
+          <span aria-hidden="true">→</span>
+        </button>
+      </div>
+
+      {/* Navigation auf Smartphones */}
+      <div
+        className="hallway-mobile-choices"
+        aria-label="Begegnung auswählen"
+      >
+        {hotspots.map((spot) => (
+          <button
+            type="button"
+            key={`mobile-${spot.id}`}
+            className={
+              selectedId === spot.id
+                ? "mobile-choice-selected"
+                : ""
+            }
+            onClick={() => selectSpot(spot.id)}
+            aria-pressed={selectedId === spot.id}
+          >
+            <strong>{spot.title}</strong>
+            <span>{spot.subtitle}</span>
+          </button>
+        ))}
+      </div>
+    </section>
+  );
+}
