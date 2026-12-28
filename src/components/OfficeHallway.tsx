@@ -299,8 +299,11 @@ export default function OfficeHallway({
         <button
           type="button"
           className="hallway-primary-action"
-          onClick={() => onInteract(selected.id)}
-        >
+          onClick={() => {
+  alert("Button funktioniert: " + selected.id);
+  onInteract(selected.id);
+}}
+
           {mode === "standard"
             ? isDone(selected.id)
               ? "Ergebnis ansehen"
