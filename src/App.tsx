@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import OfficeHallway from "./components/OfficeHallway";
 import { generateReflection } from "./webllmReflection";
-import { getCredentials, rememberCredentials, registerParticipant, loadStudy, saveProgress, saveRating, type Credentials } from "./studyStorage";
+import { getCredentials, rememberCredentials, registerParticipant, loadStudy, saveProgress, saveResult, loadResult, loadSummary, createSummary, listResults, type SavedResult, type Credentials } from "./studyStorage";
 import "./App.css";
 
 type StatName = "trust" | "motivation" | "results" | "safety";
@@ -431,6 +431,11 @@ export default function App() {
   const [studyReady, setStudyReady] = useState(false);
   const [studyError, setStudyError] = useState("");
   const [savingRating, setSavingRating] = useState(false);
+  const [readOnlyResult, setReadOnlyResult] = useState<SavedResult | null>(null);
+  const [summary, setSummary] = useState<string | null>(null);
+  const [summaryLoading, setSummaryLoading] = useState(false);
+  const [resultLoading, setResultLoading] = useState(false);
+  const [individualResults, setIndividualResults] = useState<SavedResult[]>([]);
   const [restoreId, setRestoreId] = useState("");
   const [restoreToken, setRestoreToken] = useState("");
   const [showAccess, setShowAccess] = useState(false);
@@ -475,6 +480,7 @@ export default function App() {
           setActiveCase(remoteCase);
           setScreen(progress?.screen === "home" ? "home" : progress?.screen === "scene" && remoteCase ? "scene" : "map");
         }
+        try { const s = await loadSummary(creds); const all = await listResults(creds); if (!cancelled) { setSummary(s.summary); setIndividualResults(all.filter(r => r.mode === "individual")); } } catch { /* Ergebnisse können später geladen werden */ }
         setStudyReady(true);
       } catch (error) {
         if (!cancelled) setStudyError(error instanceof Error ? error.message : "Cloud-Verbindung fehlgeschlagen.");
@@ -557,16 +563,49 @@ export default function App() {
     void reflectSolution(activeCase, value);
   }
 
+  async function openCompletedCase(item: LeadershipCase, selectedMode: Mode) {
+    if (!credentials) return;
+    setResultLoading(true);
+    setStudyError("");
+    try {
+      const result = await loadResult(credentials, selectedMode, item.id);
+      if (!result) { setStudyError("Für diesen bereits abgeschlossenen Fall liegt noch keine gespeicherte KI-Reflexion vor. Frühere Abschlüsse können nicht nachträglich rekonstruiert werden."); return; }
+      setReadOnlyResult(result);
+      setActiveCase({ ...item, title: result.title, situation: result.situation, roles: result.roles, challenge: result.challenge });
+      setScreen("scene");
+    } catch (error) { setStudyError(error instanceof Error ? error.message : "Ergebnis konnte nicht geladen werden."); }
+    finally { setResultLoading(false); }
+  }
+  async function showSummary() {
+    if (!credentials || summaryLoading) return;
+    setSummaryLoading(true); setStudyError("");
+    try {
+      const s = await loadSummary(credentials);
+      if (s.summary) setSummary(s.summary);
+      else {
+        const created = await createSummary(credentials);
+        setSummary(created.summary);
+      }
+    } catch (error) { setStudyError(error instanceof Error ? error.message : "Abschlussreflexion konnte nicht erstellt werden."); }
+    finally { setSummaryLoading(false); }
+  }
   async function finishReflection(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (!activeCase || !credentials || savingRating || reflectionItems.some((_, index) => !ratings[index])) return;
     setSavingRating(true);
     setSavedMessage("Bewertung wird sicher gespeichert ...");
     try {
-      await saveRating(credentials, mode, activeCase.id, reflectionItems.map((_, index) => ratings[index]));
+        if (!submittedSolution || !aiReflection) throw new Error("Die KI-Reflexion ist noch nicht vollständig.");
+        await saveResult(credentials, {
+          mode, caseId: activeCase.id, title: activeCase.title,
+          situation: activeCase.situation, roles: activeCase.roles, challenge: activeCase.challenge,
+          solution: submittedSolution, reflection: aiReflection,
+          ratings: reflectionItems.map((_, index) => ratings[index]),
+        });
       const updated = completedCases.includes(activeCase.id) ? completedCases : [...completedCases, activeCase.id];
       await saveProgress(credentials, { mode, screen: "map", activeCaseId: null, completedCases: updated });
       setCompletedCases(updated);
+      if (mode === "individual") { const newResult: SavedResult = {mode,caseId:activeCase.id,title:activeCase.title,situation:activeCase.situation,roles:activeCase.roles,challenge:activeCase.challenge,solution:submittedSolution!,reflection:aiReflection!,ratings:reflectionItems.map((_,index)=>ratings[index])}; setIndividualResults(prev => [...prev, newResult]); }
       setExperience(updated.length * 25);
       setScreen("map");
       setActiveCase(null);
@@ -595,6 +634,8 @@ export default function App() {
   }
 
   function enterStandardCase(item: LeadershipCase) {
+    if (completedCases.includes(item.id)) { void openCompletedCase(item, "standard"); return; }
+    setReadOnlyResult(null);
     setActiveCase(item);
     resetReflection();
     setScreen("scene");
@@ -686,6 +727,7 @@ export default function App() {
 
   function confirmCustomCase() {
     if (!customCase || individualSolution.trim().split(/\s+/).filter(Boolean).length < 20) return;
+    setReadOnlyResult(null);
     setActiveCase(customCase);
     resetReflection();
     setScreen("scene");
@@ -695,6 +737,7 @@ export default function App() {
   function returnToMap() {
     setScreen("map");
     setActiveCase(null);
+    setReadOnlyResult(null);
     resetReflection();
   }
 
@@ -915,7 +958,12 @@ export default function App() {
               <p className="mini-note">Missionen abschließen, um deinen Campus auszubauen.</p>
             </div>
 
-            <div className="progress-card">
+              {mode === "individual" && individualResults.length > 0 && (
+                <div className="strategy-card"><h2>Abgeschlossene eigene Fälle</h2>
+                  {individualResults.map(r => <button key={r.caseId} className="quiet-button" onClick={() => void openCompletedCase({id:r.caseId,title:r.title,location:"Eigener Fall",situation:r.situation,roles:r.roles,challenge:r.challenge,options:[]}, "individual")}>Eigene Situation vom {r.completedAt || "gespeicherten Termin"} ansehen</button>)}
+                </div>
+              )}
+              <div className="progress-card">
               <span className="progress-count">{completedCases.length}</span>
               <span>
                 <b>Situationen abgeschlossen</b>
@@ -1035,6 +1083,16 @@ export default function App() {
         </section>
       )}
 
+      {studyReady && screen === "home" && (["feedback-conversation", "hall-conflict", "overload"].every(id => completedCases.includes(id)) || completedCases.some(id => id.startsWith("individual-"))) && (
+        <section className="form-page">
+          <h2>Meine Leadership Journey im Rückblick</h2>
+          <button className="primary-button" disabled={summaryLoading} onClick={() => void showSummary()}>
+            {summaryLoading ? "Abschlussreflexion wird erstellt ..." : summary ? "Abschlussreflexion anzeigen" : "Persönliche Abschlussreflexion erstellen"}
+          </button>
+          {summary && <p className="preserve-lines">{summary}</p>}
+        </section>
+      )}
+      {resultLoading && <p role="status">Gespeichertes Ergebnis wird geladen ...</p>}
       {studyReady && screen === "scene" && activeCase && (
         <section className="scene-page">
           <button className="quiet-button back-link" onClick={returnToMap}>
@@ -1058,7 +1116,18 @@ export default function App() {
               <p>{activeCase.challenge}</p>
             </article>
             <div className="decision-column">
-              {aiLoading ? (
+              {readOnlyResult ? (
+                <div className="reflection-card">
+                  <p className="eyebrow">ABGESCHLOSSEN · GESPEICHERT</p>
+                  <h2>Deine ursprüngliche Antwort</h2>
+                  <p className="preserve-lines">{readOnlyResult.solution}</p>
+                  <h2>Deine KI-Reflexion</h2>
+                  <p className="preserve-lines">{readOnlyResult.reflection}</p>
+                  <h2>Deine fünf Bewertungen</h2>
+                  <ol>{readOnlyResult.ratings.map((value, i) => <li key={i}>{reflectionItems[i]}: {value} von 5</li>)}</ol>
+                  <button className="primary-button" onClick={returnToMap}>Zurück zur Übersicht</button>
+                </div>
+              ) : aiLoading ? (
                 <div className="reflection-card" role="status">
                   <h2>KI-Reflexion wird erstellt ...</h2><p>{aiProgress}</p>
                 </div>
