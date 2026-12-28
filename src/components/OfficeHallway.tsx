@@ -81,120 +81,148 @@ const INDIVIDUAL_HOTSPOTS: HallwayHotspot[] = [
   },
 ];
 
-export default function OfficeHallway({ mode, onInteract, onBack, customCaseSummary, customCasePlaceId, completedCases = [] }: OfficeHallwayProps) {
-  const hotspots = mode === "standard" ? STANDARD_HOTSPOTS : INDIVIDUAL_HOTSPOTS;
-  const caseIds: Record<string, string> = { hall: "hall-conflict", feedback: "feedback-conversation", workspace: "overload" };
-  const isDone = (spotId: string) => mode === "standard" && completedCases.includes(caseIds[spotId]);
+const CASE_IDS: Record<string, string> = {
+  hall: "hall-conflict",
+  feedback: "feedback-conversation",
+  workspace: "overload",
+};
+
+export default function OfficeHallway({
+  mode,
+  onInteract,
+  onBack,
+  customCaseSummary,
+  customCasePlaceId,
+  completedCases = [],
+}: OfficeHallwayProps) {
+  const hotspots =
+    mode === "standard" ? STANDARD_HOTSPOTS : INDIVIDUAL_HOTSPOTS;
+
+  const isDone = (spotId: string) =>
+    mode === "standard" &&
+    completedCases.includes(CASE_IDS[spotId]);
+
   const [selectedId, setSelectedId] = useState(hotspots[0].id);
-  const selectedIndex = Math.max(0, hotspots.findIndex((spot) => spot.id === selectedId));
+
+  const selectedIndex = Math.max(
+    0,
+    hotspots.findIndex((spot) => spot.id === selectedId)
+  );
+
   const selected = hotspots[selectedIndex];
-  const showCustomCase = mode === "individual" && Boolean(customCaseSummary) && customCasePlaceId === selected.id;
+
+  const showCustomCase =
+    mode === "individual" &&
+    Boolean(customCaseSummary) &&
+    customCasePlaceId === selected.id;
 
   function continueAlongHallway() {
     const next = hotspots[(selectedIndex + 1) % hotspots.length];
     setSelectedId(next.id);
   }
 
+  function selectSpot(spotId: string) {
+    setSelectedId(spotId);
+
+    // Abgeschlossene Standardfälle direkt öffnen.
+    if (isDone(spotId)) {
+      onInteract(spotId);
+    }
+  }
+
   return (
     <section
       className={`office-hallway office-hallway-${mode}`}
-      aria-label={mode === "standard" ? "Büroflur mit Führungssituationen" : "Individueller Führungsfall im Büro"}
+      aria-label={
+        mode === "standard"
+          ? "Büroflur mit Führungssituationen"
+          : "Individueller Führungsfall im Büro"
+      }
     >
       <img
         className="office-hallway-image"
-        src={mode === "standard" ? hallwayImage : individualHallwayImage}
+        src={
+          mode === "standard"
+            ? hallwayImage
+            : individualHallwayImage
+        }
         alt=""
       />
-      <button className="hallway-back-button" onClick={onBack}>
+
+      <button
+        type="button"
+        className="hallway-back-button"
+        onClick={onBack}
+      >
         <span aria-hidden="true">←</span> Zurück
       </button>
 
-      {true && (
-        <div
-          className="individual-perspective-indicator"
-          aria-label={`${mode === "standard" ? "Fälle" : "Perspektiven"}: ${selectedIndex + 1} von ${hotspots.length}`}
-        >
-          {hotspots.map((spot, index) => (
-            <span
-              className={`perspective-bubble${selectedIndex === index ? " perspective-active" : ""}`}
-              key={`perspective-${spot.id}`}
-              role="img"
-              aria-label={isDone(spot.id) ? `${spot.title} abgeschlossen` : `${spot.title} noch offen`}
-              style={isDone(spot.id) ? { backgroundColor: "#167b45", borderColor: "#59e29a", color: "#fff", fontWeight: 800 } : undefined}
-            >
-              {isDone(spot.id) ? "✓" : "•••"}
-            </span>
-          ))}
-          <span className="perspective-divider" />
-          <span>{mode === "standard" ? "Fälle" : "Perspektiven"}: <b>{selectedIndex + 1} von {hotspots.length}</b></span>
-        </div>
-      )}
-
-      <div className="hallway-hotspots" aria-label="Orte und Begegnungen">
-        {hotspots.map((spot) => (
-          <div className="hallway-hotspot-wrap" key={spot.id}>
-            <button
-              className={`hallway-hotspot${selectedId === spot.id ? " hallway-hotspot-selected" : ""}`}
-              style={{ left: spot.left, top: spot.top }}
-              onClick={() => setSelectedId(spot.id)}
-              aria-pressed={selectedId === spot.id}
-              aria-label={
-                mode === "standard"
-                  ? `${spot.title}: ${spot.subtitle}`
-                  : `Mit ${spot.title} sprechen. ${spot.subtitle}`
-              }
-            >
-             <span
-  className={
-    mode === "standard"
-      ? "standard-location-icon"
-      : "individual-chat-icon"
-  }
-  aria-hidden="true"
->
-  {mode === "standard" ? "⌖" : "•••"}
-</span>
-
-<span className="hallway-hotspot-copy">
-  <strong>{spot.title}</strong>
-</span>
-
-            </button>
-          </div>
-        ))}
-      </div>
-
-      {(mode === "standard" || showCustomCase) && (
-        <div className="hallway-scene-caption" aria-live="polite">
-          <span className="hallway-caption-icon" aria-hidden="true">{mode === "individual" ? "▱" : "⌖"}</span>
-          <span><strong>{mode === "individual" ? "Mein Führungsfall" : selected.title}</strong>
-          <small>{mode === "individual" ? customCaseSummary : selected.subtitle}</small></span>
-        </div>
-      )}
-      <div className="hallway-action-bar">
-        <button className="hallway-primary-action" onClick={() => onInteract(selected.id)}>
-          {mode === "standard" ? "Situation bearbeiten" : "Gespräch beginnen"}
-          <span aria-hidden="true">→</span>
-        </button>
-        <button className="hallway-secondary-action" onClick={continueAlongHallway}>
-          Weitergehen
-          <span aria-hidden="true">→</span>
-        </button>
-      </div>
-
-      <div className="hallway-mobile-choices" aria-label="Begegnung auswählen">
-        {hotspots.map((spot) => (
+      {/* Navigation mit anklickbaren Abschlussmarkierungen */}
+      <div
+        className="individual-perspective-indicator"
+        aria-label={`${
+          mode === "standard" ? "Fälle" : "Perspektiven"
+        }: ${selectedIndex + 1} von ${hotspots.length}`}
+      >
+        {hotspots.map((spot, index) => (
           <button
-            className={selectedId === spot.id ? "mobile-choice-selected" : ""}
-            key={`mobile-${spot.id}`}
-            onClick={() => setSelectedId(spot.id)}
-            aria-pressed={selectedId === spot.id}
+            type="button"
+            key={`perspective-${spot.id}`}
+            className={`perspective-bubble${
+              selectedIndex === index
+                ? " perspective-active"
+                : ""
+            }`}
+            aria-label={
+              isDone(spot.id)
+                ? `${spot.title}: Ergebnis ansehen`
+                : `${spot.title} auswählen`
+            }
+            aria-pressed={selectedIndex === index}
+            title={
+              isDone(spot.id)
+                ? "Ergebnis ansehen"
+                : spot.title
+            }
+            onClick={() => selectSpot(spot.id)}
+            style={{
+              cursor: "pointer",
+              padding: 0,
+              appearance: "none",
+              ...(isDone(spot.id)
+                ? {
+                    backgroundColor: "#167b45",
+                    borderColor: "#59e29a",
+                    color: "#fff",
+                    fontWeight: 800,
+                  }
+                : {}),
+            }}
           >
-            <strong>{spot.title}</strong>
-            <span>{spot.subtitle}</span>
+            {isDone(spot.id) ? "✓" : "•••"}
           </button>
         ))}
+
+        <span className="perspective-divider" />
+
+        <span>
+          {mode === "standard" ? "Fälle" : "Perspektiven"}:{" "}
+          <b>
+            {selectedIndex + 1} von {hotspots.length}
+          </b>
+        </span>
       </div>
-    </section>
-  );
-}
+
+      {/* Anklickbare Orte */}
+      <div
+        className="hallway-hotspots"
+        aria-label="Orte und Begegnungen"
+      >
+        {hotspots.map((spot) => (
+          <div
+            className="hallway-hotspot-wrap"
+            key={spot.id}
+          >
+            <button
+              type="button"
+            
