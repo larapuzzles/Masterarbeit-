@@ -1,54 +1,22 @@
-// src/studyStorage.ts - zentrale Forschungsdaten, ohne Freitexte in D1
 const API = 'https://leadership-journey-ai.lara-arbeiten.workers.dev';
 const KEY = 'leadership-journey-participant-v1';
 export type Credentials = { participantId: string; token: string };
-export type StudyProgress = {
-  mode: 'standard' | 'individual';
-  screen: 'home' | 'map' | 'conversation' | 'form' | 'preview' | 'scene';
-  activeCaseId: string | null;
-  completedCases: string[];
-};
-async function post(path: string, body: object): Promise<any> {
-  const response = await fetch(API + path, {
-    method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify(body),
-  });
-  const result = await response.json();
-  if (!response.ok) throw new Error(result.error || 'Cloud-Speicherung fehlgeschlagen.');
-  return result;
+export type StudyProgress = {mode:'standard'|'individual';screen:'home'|'map'|'conversation'|'form'|'preview'|'scene';activeCaseId:string|null;completedCases:string[]};
+export type SavedResult = {mode:'standard'|'individual';caseId:string;title:string;situation:string;roles:string;challenge:string;solution:string;reflection:string;ratings:number[];completedAt?:string};
+async function post(path:string,body:object):Promise<any>{
+ const r=await fetch(API+path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+ const x=await r.json();if(!r.ok)throw new Error(x.error||'Cloud-Speicherung fehlgeschlagen.');return x;
 }
-export function getCredentials(): Credentials | null {
-  try {
-    const value = localStorage.getItem(KEY);
-    if (!value) return null;
-    const parsed = JSON.parse(value);
-    return typeof parsed.participantId === 'string' && typeof parsed.token === 'string' ? parsed : null;
-  } catch { return null; }
-}
-export function rememberCredentials(creds: Credentials) {
-  localStorage.setItem(KEY, JSON.stringify(creds));
-}
-export async function registerParticipant(): Promise<Credentials> {
-  const creds = await post('/study/register', {});
-  rememberCredentials(creds);
-  return creds;
-}
-export async function loadStudy(creds: Credentials) {
-  return post('/study/load', creds) as Promise<{
-    progress: { mode: 'standard'|'individual'; screen: StudyProgress['screen']; active_case_id: string|null; completed_cases_json: string; } | null;
-    ratings: Array<{mode:string;case_id:string}>;
-  }>;
-}
-export async function saveProgress(creds: Credentials, progress: StudyProgress) {
-  return post('/study/progress', {...creds, progress});
-}
-export async function saveRating(creds: Credentials, mode: 'standard'|'individual', caseId: string, answers: number[]) {
-  return post('/study/rating', {...creds, mode, caseId, answers});
-}
-// Freitext-Entwurf bleibt auf demselben Gerät, nicht in der Forschungsdatenbank.
-export function saveLocalDraft(values: Record<string,string>) {
-  localStorage.setItem('leadership-journey-individual-draft-v1', JSON.stringify(values));
-}
-export function loadLocalDraft(): Record<string,string> {
-  try { return JSON.parse(localStorage.getItem('leadership-journey-individual-draft-v1') || '{}'); }
-  catch { return {}; }
-}
+export function getCredentials():Credentials|null{try{const x=JSON.parse(localStorage.getItem(KEY)||'null');return typeof x?.participantId==='string'&&typeof x?.token==='string'?x:null;}catch{return null;}}
+export function rememberCredentials(c:Credentials){localStorage.setItem(KEY,JSON.stringify(c));}
+export async function registerParticipant():Promise<Credentials>{const c=await post('/study/register',{});rememberCredentials(c);return c;}
+export async function loadStudy(c:Credentials){return post('/study/load',c) as Promise<{progress:{mode:'standard'|'individual';screen:StudyProgress['screen'];active_case_id:string|null;completed_cases_json:string}|null;ratings:Array<{mode:string;case_id:string}>}>;}
+export async function saveProgress(c:Credentials,p:StudyProgress){return post('/study/progress',{...c,progress:p});}
+export async function saveRating(c:Credentials,mode:'standard'|'individual',caseId:string,answers:number[]){return post('/study/rating',{...c,mode,caseId,answers});}
+export async function saveResult(c:Credentials,r:SavedResult){return post('/study/result/save',{...c,result:r});}
+export async function loadResult(c:Credentials,mode:'standard'|'individual',caseId:string):Promise<SavedResult|null>{const x=await post('/study/result/load',{...c,mode,caseId});return x.result;}
+export async function listResults(c:Credentials):Promise<SavedResult[]>{const x=await post('/study/result/list',c);return x.results;}
+export async function loadSummary(c:Credentials):Promise<{summary:string|null}>{return post('/study/summary/load',c);}
+export async function createSummary(c:Credentials):Promise<{summary:string}>{return post('/study/summary/create',c);}
+export function saveLocalDraft(v:Record<string,string>){localStorage.setItem('leadership-journey-individual-draft-v1',JSON.stringify(v));}
+export function loadLocalDraft():Record<string,string>{try{return JSON.parse(localStorage.getItem('leadership-journey-individual-draft-v1')||'{}');}catch{return {};}}
