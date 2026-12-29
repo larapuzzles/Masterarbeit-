@@ -825,6 +825,20 @@ export default function App() {
   const level = experience >= 250 ? 3 : experience >= 100 ? 2 : 1;
   const levelName = ["", "Neue Führungskraft", "Teamgestalter*in", "Bereichsarchitekt*in"][level];
   const growth = Math.min(100, experience % 100);
+  const individualDialogues: Record<string, { text: string; button: string }> = {
+    alex: {
+      text: "Gut, dass du da bist! Im Team entstehen manchmal Spannungen, die die Zusammenarbeit erschweren. Hast du als Führungskraft schon einmal einen Konflikt innerhalb deines Teams erlebt? Lass uns gemeinsam darauf schauen, wie du damit umgegangen bist.",
+      button: "Teamkonflikt einbringen",
+    },
+    sam: {
+      text: "Hallo! In Projekten treffen unterschiedliche Interessen, Erwartungen und Prioritäten aufeinander. Hast du als Führungskraft schon einmal einen Konflikt innerhalb eines Projekts erlebt? Mich interessiert, wie du mit dieser Situation umgegangen bist.",
+      button: "Projektkonflikt einbringen",
+    },
+    noa: {
+      text: "Schön, dass du da bist! Manchmal gibt es unterschiedliche fachliche Einschätzungen darüber, welcher Weg der richtige ist. Hast du als Führungskraft schon einmal einen solchen Konflikt erlebt? Lass uns gemeinsam betrachten, wie du damit umgegangen bist.",
+      button: "Fachlichen Konflikt einbringen",
+    },
+  };
   return (
     <main
       className={`app-shell app-screen-${screen}${
@@ -957,7 +971,7 @@ export default function App() {
                 </div>
 
                 <blockquote>
-                  „Gut, dass du da bist. Welche Führungssituation möchtest du heute mit mir besprechen?“
+                  „{individualDialogues[contact.id]?.text ?? "Welche Führungssituation möchtest du besprechen?"}“
                 </blockquote>
                 <p>
                   Beschreibe deinen Fall anonymisiert. Du kannst ihn vor dem Start noch prüfen.
@@ -965,7 +979,7 @@ export default function App() {
 
                 <div className="conversation-actions">
                   <button className="primary-button" onClick={() => setScreen("form")}>
-                    Situation einbringen
+                    {individualDialogues[contact.id]?.button ?? "Situation einbringen"}
                   </button>
                   <button className="quiet-button" onClick={() => setScreen("map")}>
                     Später
