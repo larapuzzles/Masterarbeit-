@@ -885,12 +885,14 @@ p {
 }
 
 .conversation-panel blockquote {
-  margin: 18px 0 10px;
-  padding-left: 15px;
+  margin: 10px 0 8px;
+  max-height: min(20dvh, 125px);
+  overflow-y: auto;
+  padding-left: 12px;
   border-left: 3px solid #8db4a5;
   color: #344f5e;
-  font-size: 1.03rem;
-  line-height: 1.55;
+  font-size: 0.87rem;
+  line-height: 1.4;
 }
 
 .conversation-panel > p {
@@ -3609,10 +3611,16 @@ body {
 .app-shell-hallway .conversation-panel {
   position: fixed;
   z-index: 10;
-  right: 24px;
-  bottom: 22%;
-  width: min(440px, calc(100% - 48px));
+  right: 12px;
+  bottom: 12px;
+  top: auto;
+  left: auto;
+  width: min(380px, 42vw);
+  max-width: calc(100vw - 24px);
+  max-height: min(58dvh, 360px);
+  overflow-y: auto;
   margin: 0;
+  padding: 12px;
   border: 1px solid rgb(255 255 255 / 60%);
   box-shadow: 0 16px 55px rgb(0 22 39 / 38%);
 }
@@ -3720,10 +3728,11 @@ body {
   .app-shell-hallway .conversation-panel {
     right: 12px;
     bottom: 12px;
-    left: 12px;
-    width: auto;
-    max-height: 70svh;
-    overflow: auto;
+    top: auto;
+    left: auto;
+    width: min(380px, calc(100vw - 24px));
+    max-height: min(58dvh, 360px);
+    overflow-y: auto;
   }
 }
 
@@ -4322,33 +4331,28 @@ html, body { margin: 0; min-height: 100%; overflow-x: hidden; overflow-y: auto; 
     position: fixed;
     z-index: 50;
 
-    top: calc(
-      var(--lj-viewport-offset, 0px) + 8px
-    );
-
+    top: auto;
     right: 12px;
-    bottom: auto;
+    bottom: 12px;
     left: auto;
-
-    width: min(440px, 52vw);
+    width: min(380px, 42vw);
     max-width: calc(100vw - 24px);
-
-    max-height: calc(
-      var(--lj-visible-height, 100dvh) - 16px
-    );
+    max-height: min(58dvh, calc(var(--lj-visible-height, 100dvh) - 24px), 360px);
 
     overflow-y: auto;
     overscroll-behavior: contain;
     -webkit-overflow-scrolling: touch;
 
-    padding: clamp(10px, 2vh, 20px);
+    padding: 12px;
   }
 
   /* Gesprächstext */
 
   .app-shell-hallway
   .conversation-panel blockquote {
-    margin-block: 10px 6px;
+    margin-block: 8px 6px;
+    max-height: min(20dvh, 125px);
+    overflow-y: auto;
 
     font-size: clamp(
       12px,
