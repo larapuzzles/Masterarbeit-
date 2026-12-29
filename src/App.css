@@ -4241,3 +4241,28 @@ html, body { margin: 0; min-height: 100%; overflow-x: hidden; overflow-y: auto; 
   .survey-scale { justify-content: space-between; }
   .survey-scale label { padding: 6px; }
 }
+
+/* Smartphone: Eingabe- und Reflexionsseiten bleiben mit Bildschirmtastatur scrollbar. */
+@media (pointer: coarse) {
+  html, body, #root { min-height: 100%; height: auto; }
+  html { scroll-padding-bottom: 28vh; }
+  body { overflow-y: auto; -webkit-overflow-scrolling: touch; }
+  .app-screen-form, .app-screen-preview, .app-screen-scene {
+    height: auto; min-height: 100dvh; max-height: none;
+    overflow: visible; position: relative;
+  }
+  .app-screen-form .case-form, .app-screen-preview .preview-card,
+  .app-screen-scene .scene-grid, .reflection-card { max-height: none; }
+  .app-screen-form input, .app-screen-form textarea,
+  .app-screen-scene textarea, .reflection-card textarea {
+    font-size: 16px; scroll-margin-block: 22vh 35vh;
+  }
+}
+@media (pointer: coarse) and (orientation: landscape) and (max-height: 550px) {
+  .app-screen-form, .app-screen-preview, .app-screen-scene {
+    min-height: 100dvh; padding-bottom: max(24px, env(safe-area-inset-bottom));
+  }
+  .app-screen-form .case-form { height: auto; max-height: none; overflow: visible; }
+  .app-screen-form .case-form textarea { min-height: 92px; }
+  .office-hallway { overflow: hidden; }
+}
