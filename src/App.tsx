@@ -254,7 +254,32 @@ const STANDARD_CASES: LeadershipCase[] = [
         label: "Einen begrenzten Pilotversuch mit klaren Kriterien starten",
         impact:
           "Ein Pilot kann Erfahrungen liefern und Unsicherheit senken. Erfolgskriterien sollten vorab gemeinsam geklärt werden.",
-        reflection: "Woran würdet ihr erkennen const COLLEAGUES: Colleague[] = [
+        reflection: "Woran würdet ihr erkennen, dass der Versuch hilfreich ist?",
+        changes: { motivation: 1, results: 2, safety: 1 },
+      },
+      {
+        label: "Erwartungen, Zeitplan und Unterstützung deutlich machen",
+        impact: "Das schafft Verbindlichkeit. Ohne Klärung von Hindernissen kann die Veränderung jedoch nur formal umgesetzt werden.",
+        reflection: "Welche Unterstützung braucht das Team für den ersten Umsetzungsschritt?",
+        changes: { results: 2, motivation: -1 },
+      },
+    ],
+  },
+  {
+    id: "ethics",
+    title: "Entscheidung unter Druck",
+    location: "Büro",
+    situation: "Ein wichtiger Auftrag ist gefährdet. Im Team steht der Vorschlag im Raum, eine bekannte Einschränkung eines Produkts in der Kundenkommunikation nicht zu erwähnen.",
+    roles: "Führungskraft, Team, Kund*in, Geschäftsleitung",
+    challenge: "Wirtschaftliche Folgen, Transparenz und Verantwortung abwägen.",
+    options: [
+      { label: "Fakten und Zuständigkeiten vor einer Zusage prüfen", impact: "Die Entscheidung stützt sich auf eine belastbarere Grundlage. Das kann Zeit kosten und den Auftrag verzögern.", reflection: "Welche Information muss vor der Entscheidung unbedingt geklärt sein?", changes: { trust: 2, results: -1, safety: 1 } },
+      { label: "Eine transparente Alternative für den Kunden ausarbeiten", impact: "Offene Kommunikation kann Vertrauen schützen und eine tragfähige Lösung ermöglichen. Die Abstimmung im Team wird wichtig.", reflection: "Wie verbindest du Transparenz mit einem konkreten Lösungsvorschlag?", changes: { trust: 3, safety: 1, results: 1 } },
+      { label: "Die zuständigen Fachstellen und Entscheidenden einbeziehen", impact: "Relevantes Fachwissen kommt in die Abwägung. Halte zugleich fest, wer die abschließende Entscheidung verantwortet.", reflection: "Wer muss beteiligt sein und wer trägt die Entscheidung?", changes: { trust: 1, results: 1, safety: 1 } },
+    ],
+  },
+];
+const COLLEAGUES: Colleague[] = [
   {
     id: "sam",
     name: "Sam",
@@ -515,7 +540,67 @@ export default function App() {
 
         const result = await loadStudy(creds);
 
-        if (cancelled) return        .catch(() => setStudyError("Spielstand konnte nicht in der Cloud gespeichert werden."));
+        if (cancelled) return;
+        const progress = result.progress;
+        let local: Record<string, any> = {};
+        try { local = JSON.parse(localStorage.getItem("leadership-journey-session-v1") || "{}"); } catch { /* leer */ }
+        const sameParticipant = local.participantId === creds.participantId;
+        const nextMode: Mode = progress?.mode === "individual" ? "individual" : "standard";
+        let completed: unknown = [];
+        try { completed = progress ? JSON.parse(progress.completed_cases_json || "[]") : []; } catch { completed = []; }
+        const completedList = Array.isArray(completed) ? completed : [];
+        setCredentials(creds);
+        setMode(nextMode);
+        setCompletedCases(completedList);
+        setExperience(completedList.length * 25);
+        if (sameParticipant) {
+          const savedContact = COLLEAGUES.find(c => c.id === local.contactId) ?? null;
+          const savedCustom = local.customCase as LeadershipCase | undefined;
+          const savedCase = STANDARD_CASES.find(c => c.id === local.activeCaseId) ?? (savedCustom?.id === local.activeCaseId ? savedCustom : null);
+          setContact(savedContact);
+          setCustomCase(savedCustom ?? null);
+          setFormValues(local.formValues ?? {});
+          setIndividualSolution(local.individualSolution ?? "");
+          setDraftSolution(local.draftSolution ?? "");
+          setSubmittedSolution(local.submittedSolution ?? null);
+          setAiReflection(local.aiReflection ?? null);
+          setRatings(local.ratings ?? {});
+          setActiveCase(savedCase ?? null);
+          const requested = local.screen as Screen;
+          setScreen(requested === "scene" && !savedCase ? "map" : requested === "preview" && !savedCustom ? "form" : requested === "form" && !savedContact ? "map" : requested === "conversation" && !savedContact ? "map" : ["home", "map", "conversation", "form", "preview", "scene"].includes(requested) ? requested : "home");
+        } else {
+          const remoteCase = STANDARD_CASES.find(c => c.id === progress?.active_case_id) ?? null;
+          setActiveCase(remoteCase);
+          setScreen(progress?.screen === "home" ? "home" : progress?.screen === "scene" && remoteCase ? "scene" : "map");
+        }
+        try {
+          const savedSummary = await loadSummary(creds);
+          const all = await listResults(creds);
+          if (!cancelled) { setSummary(savedSummary.summary); setIndividualResults(all.filter(r => r.mode === "individual")); }
+        } catch { /* Ergebnisse können später geladen werden */ }
+        setStudyReady(true);
+      } catch (error) {
+        if (!cancelled) setStudyError(error instanceof Error ? error.message : "Cloud-Verbindung fehlgeschlagen.");
+      }
+    }
+    void initialize();
+    return () => { cancelled = true; };
+  }, []);
+
+  useEffect(() => {
+    if (!studyReady || !credentials) return;
+    try {
+      localStorage.setItem("leadership-journey-session-v1", JSON.stringify({
+        participantId: credentials.participantId, screen, mode,
+        activeCaseId: activeCase?.id ?? null, contactId: contact?.id ?? null,
+        customCase, formValues, individualSolution, draftSolution,
+        submittedSolution, aiReflection, ratings,
+      }));
+    } catch { /* Browser kann lokalen Speicher blockieren */ }
+    if (saveTimer.current) clearTimeout(saveTimer.current);
+    saveTimer.current = setTimeout(() => {
+      void saveProgress(credentials, { mode, screen, activeCaseId: activeCase?.id ?? null, completedCases })
+        .catch(() => setStudyError("Spielstand konnte nicht in der Cloud gespeichert werden."));
     }, 700);
     return () => { if (saveTimer.current) clearTimeout(saveTimer.current); };
   }, [studyReady, credentials, screen, mode, activeCase, contact, customCase, formValues, individualSolution, draftSolution, submittedSolution, aiReflection, ratings, completedCases]);
