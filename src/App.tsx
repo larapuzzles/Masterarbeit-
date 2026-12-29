@@ -285,7 +285,7 @@ const COLLEAGUES: Colleague[] = [
     name: "Sam",
     role: "Projektleitung",
     placeId: "workspace",
-    placeName: "Büroflur",
+    placeName: "Kantine",
     initials: "S",
     color: "teal",
   },
@@ -437,7 +437,10 @@ export default function App() {
   const [individualResults, setIndividualResults] = useState<SavedResult[]>([]);
   const [restoreId, setRestoreId] = useState("");
   const [restoreToken, setRestoreToken] = useState("");
-  const [showAccess, setShowAccess] = useState(false);
+  const [menuOpen, setMenuOpen] = useState(false);
+  const [menuTab, setMenuTab] = useState<"progress" | "ratings" | "reflections" | "summary" | "access">("progress");
+  const [allResults, setAllResults] = useState<SavedResult[]>([]);
+  const [menuLoading, setMenuLoading] = useState(false);
   const [showRecoveryCode, setShowRecoveryCode] = useState(false);
   const saveTimer = useRef<ReturnType<typeof setTimeout> | null>(null);    // Dynamische sichtbare Flaeche: Chrome-Adressleiste und Bildschirmtastatur.
     useEffect(() => {
@@ -577,7 +580,7 @@ export default function App() {
         try {
           const savedSummary = await loadSummary(creds);
           const all = await listResults(creds);
-          if (!cancelled) { setSummary(savedSummary.summary); setIndividualResults(all.filter(r => r.mode === "individual")); }
+          if (!cancelled) { setSummary(savedSummary.summary); setIndividualResults(all.filter(r => r.mode === "individual")); setAllResults(all); }
         } catch { /* Ergebnisse können später geladen werden */ }
         setStudyReady(true);
       } catch (error) {
@@ -606,6 +609,31 @@ export default function App() {
     return () => { if (saveTimer.current) clearTimeout(saveTimer.current); };
   }, [studyReady, credentials, screen, mode, activeCase, contact, customCase, formValues, individualSolution, draftSolution, submittedSolution, aiReflection, ratings, completedCases]);
 
+  async function openPlayerMenu(tab: typeof menuTab = "progress") {
+    setMenuTab(tab);
+    setMenuOpen(true);
+    setShowRecoveryCode(false);
+    if (!credentials) return;
+    setMenuLoading(true);
+    try {
+      const [results, saved] = await Promise.all([listResults(credentials), loadSummary(credentials)]);
+      setAllResults(results);
+      setIndividualResults(results.filter(r => r.mode === "individual"));
+      setSummary(saved.summary);
+    } catch (error) {
+      setStudyError(error instanceof Error ? error.message : "Ergebnisse konnten nicht geladen werden.");
+    } finally { setMenuLoading(false); }
+  }
+  const standardCaseIds = ["feedback-conversation", "hall-conflict", "overload"];
+  const standardProgress = standardCaseIds.filter(id => completedCases.includes(id)).length;
+  const individualProgress = completedCases.filter(id => id.startsWith("individual-")).length;
+  function openSavedFromMenu(result: SavedResult) {
+    setMenuOpen(false);
+    setReadOnlyResult(result);
+    setActiveCase({ id: result.caseId, title: result.title, location: result.mode === "individual" ? "Eigener Fall" : STANDARD_CASES.find(c => c.id === result.caseId)?.location ?? "Campus", situation: result.situation, roles: result.roles, challenge: result.challenge, options: [] });
+    setMode(result.mode);
+    setScreen("scene");
+  }
   async function restoreParticipant(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setStudyError("");
@@ -705,7 +733,7 @@ export default function App() {
       const updated = completedCases.includes(activeCase.id) ? completedCases : [...completedCases, activeCase.id];
       await saveProgress(credentials, { mode: submittedMode, screen: "map", activeCaseId: null, completedCases: updated });
       setCompletedCases(updated);
-      if (submittedMode === "individual") { const newResult: SavedResult = {mode: submittedMode,caseId:activeCase.id,title:activeCase.title,situation:activeCase.situation,roles:activeCase.roles,challenge:activeCase.challenge,solution:submittedSolution!,reflection:aiReflection!,ratings:reflectionItems.map((_,index)=>ratings[index])}; setIndividualResults(prev => [...prev, newResult]); }
+      if (submittedMode === "individual") { const newResult: SavedResult = {mode: submittedMode,caseId:activeCase.id,title:activeCase.title,situation:activeCase.situation,roles:activeCase.roles,challenge:activeCase.challenge,solution:submittedSolution!,reflection:aiReflection!,ratings:reflectionItems.map((_,index)=>ratings[index])}; setIndividualResults(prev => [...prev.filter(r => r.caseId !== newResult.caseId), newResult]); setAllResults(prev => [...prev.filter(r => !(r.mode === newResult.mode && r.caseId === newResult.caseId)), newResult]); }
       setExperience(updated.length * 25);
       setScreen("map");
       setActiveCase(null);
@@ -877,34 +905,63 @@ export default function App() {
         </section>
       )}
       {studyReady && credentials && (
-        <section className="form-page" style={{ paddingTop: 8, paddingBottom: 8 }}>
-          <p>
-            <strong>Dein Spielstand wird automatisch gespeichert.</strong>{" "}
-            <button className="quiet-button" type="button" aria-expanded={showAccess}
-              onClick={() => { setShowAccess(v => !v); setShowRecoveryCode(false); }}>
-              {showAccess ? "Zugangsdaten schließen" : "Zugangsdaten verwalten"}
-            </button>
-          </p>
-          {showAccess && (
-            <div role="group" aria-label="Zugangsdaten" style={{ overflowWrap: "anywhere" }}>
-              <p><strong>Probanden-ID:</strong> {credentials.participantId}</p>
-              <p>Bewahre ID und Wiederherstellungscode getrennt und sicher auf. Wer beides kennt, kann deinen Spielstand öffnen.</p>
-              <button className="quiet-button" type="button" aria-expanded={showRecoveryCode}
-                onClick={() => setShowRecoveryCode(v => !v)}>
-                {showRecoveryCode ? "Wiederherstellungscode verbergen" : "Wiederherstellungscode anzeigen"}
-              </button>
-              {showRecoveryCode && <p><code style={{ overflowWrap: "anywhere" }}>{credentials.token}</code></p>}
-              <details><summary>Spielstand von anderem Gerät wiederherstellen</summary>
-                <form onSubmit={restoreParticipant}>
-                  <label>Probanden-ID <input required value={restoreId} onChange={e => setRestoreId(e.target.value)} /></label>
-                  <label>Wiederherstellungscode <input required type="password" value={restoreToken} onChange={e => setRestoreToken(e.target.value)} /></label>
-                  <button className="primary-button" type="submit">Spielstand laden</button>
-                </form>
-              </details>
+        <>
+          <button type="button" className="lj-menu-trigger" onClick={() => void openPlayerMenu()} aria-haspopup="dialog" aria-expanded={menuOpen}>
+            ☰ Mein Spielstand
+          </button>
+          {menuOpen && (
+            <div className="lj-menu-backdrop" onMouseDown={event => { if (event.target === event.currentTarget) setMenuOpen(false); }}>
+              <section className="lj-menu-dialog" role="dialog" aria-modal="true" aria-label="Mein Spielstand">
+                <div className="lj-menu-heading"><h2>Mein Spielstand</h2><button type="button" className="quiet-button" onClick={() => setMenuOpen(false)}>Schließen ✕</button></div>
+                <nav className="lj-menu-tabs" aria-label="Spielstandbereiche">
+                  {([
+                    ["progress", "📊 Fortschritt"], ["ratings", "⭐ Bewertungen"],
+                    ["reflections", "💬 Reflexionen"], ["summary", "📝 Abschlussreflexion"],
+                    ["access", "🔐 Zugangsdaten"]
+                  ] as const).map(([tab, label]) => <button key={tab} type="button" className={menuTab === tab ? "lj-tab-active" : ""} onClick={() => { setMenuTab(tab); setShowRecoveryCode(false); }}>{label}</button>)}
+                </nav>
+                <div className="lj-menu-content">
+                  {menuLoading && <p role="status">Gespeicherte Ergebnisse werden geladen ...</p>}
+                  {studyError && <p role="alert">{studyError}</p>}
+                  {menuTab === "progress" && <>
+                    <h3>Dein Fortschritt</h3>
+                    <p><strong>Standardmodus:</strong> {standardProgress} von 3 Situationen abgeschlossen</p>
+                    <p><strong>Individualmodus:</strong> {individualProgress} Situation(en) abgeschlossen</p>
+                    <p><strong>Entwicklungspunkte:</strong> {experience} EP. Die Punkte zeigen nur Spielfortschritt, keine Führungskompetenz.</p>
+                    <h3>Standardfälle</h3>
+                    <ul>{STANDARD_CASES.filter(c => standardCaseIds.includes(c.id)).map(c => <li key={c.id}>{completedCases.includes(c.id) ? "✓" : "○"} {c.title}</li>)}</ul>
+                    <h3>Individuelle Fälle</h3>
+                    {allResults.filter(r => r.mode === "individual").length ? <ul>{allResults.filter(r => r.mode === "individual").map(r => <li key={r.caseId}>{r.title} ({r.completedAt ?? "abgeschlossen"})</li>)}</ul> : <p>Noch kein Individualfall gespeichert.</p>}
+                  </>}
+                  {menuTab === "ratings" && <>
+                    <h3>Meine Bewertungen</h3>
+                    {allResults.length === 0 && <p>Noch keine gespeicherten Bewertungen vorhanden.</p>}
+                    {(["standard", "individual"] as const).map(m => <div key={m}><h4>{m === "standard" ? "Standardmodus" : "Individualmodus"}</h4>{allResults.filter(r => r.mode === m).length === 0 ? <p>Keine abgeschlossenen Bewertungen.</p> : allResults.filter(r => r.mode === m).map(r => <article className="lj-result" key={r.caseId}><strong>{r.title}</strong><ol>{r.ratings.map((v, i) => <li key={i}>{reflectionItems[i]}: {v} von 5</li>)}</ol></article>)}</div>)}
+                  </>}
+                  {menuTab === "reflections" && <>
+                    <h3>Meine Reflexionen</h3>
+                    {allResults.length === 0 && <p>Noch keine gespeicherten Reflexionen vorhanden.</p>}
+                    {(["standard", "individual"] as const).map(m => <div key={m}><h4>{m === "standard" ? "Standardmodus" : "Individualmodus"}</h4>{allResults.filter(r => r.mode === m).length === 0 ? <p>Keine gespeicherten Fälle.</p> : allResults.filter(r => r.mode === m).map(r => <button type="button" className="lj-result-button" key={r.caseId} onClick={() => openSavedFromMenu(r)}>{r.title} · Antwort und KI-Reflexion ansehen →</button>)}</div>)}
+                  </>}
+                  {menuTab === "summary" && <>
+                    <h3>Meine Abschlussreflexion</h3>
+                    <p className="mini-note">Aktuell wird eine gemeinsame Abschlussreflexion pro Probanden-ID gespeichert. Eine getrennte Erstellung nach Modus erfordert eine Erweiterung der Datenbank und des Workers.</p>
+                    <button type="button" className="primary-button" disabled={summaryLoading} onClick={() => void showSummary()}>{summaryLoading ? "Wird erstellt ..." : summary ? "Abschlussreflexion laden" : "Abschlussreflexion erstellen"}</button>
+                    {summary && <p className="preserve-lines lj-result">{summary}</p>}
+                  </>}
+                  {menuTab === "access" && <>
+                    <h3>Zugangsdaten</h3>
+                    <p>Dein Spielstand wird automatisch gespeichert. Wer deine ID und deinen Wiederherstellungscode kennt, kann deinen Spielstand öffnen.</p>
+                    <details><summary>Probanden-ID anzeigen</summary><p className="lj-break">{credentials.participantId}</p></details>
+                    <button type="button" className="quiet-button" onClick={() => setShowRecoveryCode(v => !v)}>{showRecoveryCode ? "Wiederherstellungscode verbergen" : "Wiederherstellungscode anzeigen"}</button>
+                    {showRecoveryCode && <p className="lj-break"><code>{credentials.token}</code></p>}
+                    <details><summary>Spielstand von anderem Gerät wiederherstellen</summary><form onSubmit={restoreParticipant} className="lj-restore-form"><label>Probanden-ID<input required value={restoreId} onChange={e => setRestoreId(e.target.value)} /></label><label>Wiederherstellungscode<input required type="password" value={restoreToken} onChange={e => setRestoreToken(e.target.value)} /></label><button type="submit" className="primary-button">Spielstand laden</button></form></details>
+                  </>}
+                </div>
+              </section>
             </div>
           )}
-          {studyError && <p role="alert">{studyError}</p>}
-        </section>
+        </>
       )}
       {studyReady && screen === "home" && (
         <section className="welcome-screen">
@@ -1199,15 +1256,6 @@ export default function App() {
         </section>
       )}
 
-      {studyReady && screen === "home" && (["feedback-conversation", "hall-conflict", "overload"].every(id => completedCases.includes(id)) || completedCases.some(id => id.startsWith("individual-"))) && (
-        <section className="form-page">
-          <h2>Meine Leadership Journey im Rückblick</h2>
-          <button className="primary-button" disabled={summaryLoading} onClick={() => void showSummary()}>
-            {summaryLoading ? "Abschlussreflexion wird erstellt ..." : summary ? "Abschlussreflexion anzeigen" : "Persönliche Abschlussreflexion erstellen"}
-          </button>
-          {summary && <p className="preserve-lines">{summary}</p>}
-        </section>
-      )}
       {resultLoading && <p role="status">Gespeichertes Ergebnis wird geladen ...</p>}
       {studyReady && screen === "scene" && activeCase && (
         <section className="scene-page">
@@ -1299,7 +1347,7 @@ export default function App() {
                         </div>
                       </fieldset>
                     ))}
-                    <p className="mini-note">Vorläufige, nicht validierte Demo-Items. Die fünf Bewertungen werden pseudonymisiert in Cloudflare D1 gespeichert; Freitexte bleiben auf diesem Gerät.</p>
+                    <p className="mini-note">Vorläufige, nicht validierte Demo-Items. Die fünf Bewertungen sowie eigene Antworten und KI-Reflexionen werden pseudonymisiert in Cloudflare D1 gespeichert.</p>
                     <button type="submit" className="primary-button" disabled={savingRating || reflectionItems.some((_, index) => !ratings[index])}>
                       Bewertung speichern und Situation abschließen
                     </button>
