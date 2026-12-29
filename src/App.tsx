@@ -1,7 +1,20 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import OfficeHallway from "./components/OfficeHallway";
 import { generateReflection } from "./webllmReflection";
-import { getCredentials, rememberCredentials, registerParticipant, loadStudy, saveProgress, saveResult, loadResult, loadSummary, createSummary, listResults, type SavedResult, type Credentials } from "./studyStorage";
+import {
+  getCredentials,
+  rememberCredentials,
+  registerParticipant,
+  loadStudy,
+  saveProgress,
+  saveResult,
+  loadResult,
+  loadSummary,
+  createSummary,
+  listResults,
+  type SavedResult,
+  type Credentials
+} from "./studyStorage";
 import "./App.css";
 
 type StatName = "trust" | "motivation" | "results" | "safety";
@@ -34,7 +47,14 @@ type Colleague = {
   color: string;
 };
 
-type Screen = "home" | "map" | "conversation" | "form" | "preview" | "scene";
+type Screen =
+  | "home"
+  | "map"
+  | "conversation"
+  | "form"
+  | "preview"
+  | "scene";
+
 type Mode = "standard" | "individual";
 
 const INITIAL_STATS: Stats = {
@@ -234,53 +254,7 @@ const STANDARD_CASES: LeadershipCase[] = [
         label: "Einen begrenzten Pilotversuch mit klaren Kriterien starten",
         impact:
           "Ein Pilot kann Erfahrungen liefern und Unsicherheit senken. Erfolgskriterien sollten vorab gemeinsam geklärt werden.",
-        reflection: "Woran würdet ihr erkennen, dass der Versuch hilfreich ist?",
-        changes: { motivation: 1, results: 2, safety: 1 },
-      },
-      {
-        label: "Erwartungen, Zeitplan und Unterstützung deutlich machen",
-        impact:
-          "Das schafft Verbindlichkeit. Ohne Klärung von Hindernissen kann die Veränderung jedoch nur formal umgesetzt werden.",
-        reflection: "Welche Unterstützung braucht das Team für den ersten Umsetzungsschritt?",
-        changes: { results: 2, motivation: -1 },
-      },
-    ],
-  },
-  {
-    id: "ethics",
-    title: "Entscheidung unter Druck",
-    location: "Büro",
-    situation:
-      "Ein wichtiger Auftrag ist gefährdet. Im Team steht der Vorschlag im Raum, eine bekannte Einschränkung eines Produkts in der Kundenkommunikation nicht zu erwähnen.",
-    roles: "Führungskraft, Team, Kund*in, Geschäftsleitung",
-    challenge: "Wirtschaftliche Folgen, Transparenz und Verantwortung abwägen.",
-    options: [
-      {
-        label: "Fakten und Zuständigkeiten vor einer Zusage prüfen",
-        impact:
-          "Die Entscheidung stützt sich auf eine belastbarere Grundlage. Das kann Zeit kosten und den Auftrag verzögern.",
-        reflection: "Welche Information muss vor der Entscheidung unbedingt geklärt sein?",
-        changes: { trust: 2, results: -1, safety: 1 },
-      },
-      {
-        label: "Eine transparente Alternative für den Kunden ausarbeiten",
-        impact:
-          "Offene Kommunikation kann Vertrauen schützen und eine tragfähige Lösung ermöglichen. Die Abstimmung im Team wird wichtig.",
-        reflection: "Wie verbindest du Transparenz mit einem konkreten Lösungsvorschlag?",
-        changes: { trust: 3, safety: 1, results: 1 },
-      },
-      {
-        label: "Die zuständigen Fachstellen und Entscheidenden einbeziehen",
-        impact:
-          "Relevantes Fachwissen kommt in die Abwägung. Halte zugleich fest, wer die abschließende Entscheidung verantwortet.",
-        reflection: "Wer muss beteiligt sein und wer trägt die Entscheidung?",
-        changes: { trust: 1, results: 1, safety: 1 },
-      },
-    ],
-  },
-];
-
-const COLLEAGUES: Colleague[] = [
+        reflection: "Woran würdet ihr erkennen const COLLEAGUES: Colleague[] = [
   {
     id: "sam",
     name: "Sam",
@@ -439,72 +413,109 @@ export default function App() {
   const [restoreId, setRestoreId] = useState("");
   const [restoreToken, setRestoreToken] = useState("");
   const [showAccess, setShowAccess] = useState(false);
-  const saveTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const saveTimer = useRef<ReturnType<typeof setTimeout> | null>(null);    // Dynamische sichtbare Flaeche: Chrome-Adressleiste und Bildschirmtastatur.
+    useEffect(() => {
+      const root = document.documentElement;
+      const viewport = window.visualViewport;
+      let frame = 0;
+
+      const updateViewport = () => {
+        cancelAnimationFrame(frame);
+
+        frame = requestAnimationFrame(() => {
+          const visibleHeight = viewport?.height ?? window.innerHeight;
+          const visibleWidth = viewport?.width ?? window.innerWidth;
+
+          root.style.setProperty(
+            "--lj-visible-height",
+            `${visibleHeight}px`
+          );
+
+          root.style.setProperty(
+            "--lj-visible-width",
+            `${visibleWidth}px`
+          );
+
+          root.style.setProperty(
+            "--lj-viewport-offset",
+            `${viewport?.offsetTop ?? 0}px`
+          );
+        });
+      };
+
+      updateViewport();
+
+      viewport?.addEventListener("resize", updateViewport);
+      viewport?.addEventListener("scroll", updateViewport);
+      window.addEventListener("resize", updateViewport);
+      window.addEventListener("orientationchange", updateViewport);
+
+      return () => {
+        cancelAnimationFrame(frame);
+
+        viewport?.removeEventListener("resize", updateViewport);
+        viewport?.removeEventListener("scroll", updateViewport);
+        window.removeEventListener("resize", updateViewport);
+        window.removeEventListener("orientationchange", updateViewport);
+
+        root.style.removeProperty("--lj-visible-height");
+        root.style.removeProperty("--lj-visible-width");
+        root.style.removeProperty("--lj-viewport-offset");
+      };
+    }, []);
+
+    useEffect(() => {
+      if (screen !== "form" && screen !== "scene") return;
+
+      let timer: ReturnType<typeof setTimeout> | undefined;
+
+      const onFocus = (event: FocusEvent) => {
+        const target = event.target;
+
+        if (
+          !(
+            target instanceof HTMLInputElement ||
+            target instanceof HTMLTextAreaElement
+          )
+        ) {
+          return;
+        }
+
+        timer = setTimeout(
+          () =>
+            target.scrollIntoView({
+              block: "center",
+              behavior: "smooth",
+            }),
+          300
+        );
+      };
+
+      document.addEventListener("focusin", onFocus);
+
+      return () => {
+        document.removeEventListener("focusin", onFocus);
+
+        if (timer) {
+          clearTimeout(timer);
+        }
+      };
+    }, [screen]);
 
   // Cloud: Teilnehmer registrieren oder Spielstand laden.
   // Freitext bleibt nur auf demselben Gerät.
+
   useEffect(() => {
     let cancelled = false;
+
     async function initialize() {
       try {
-        const creds = getCredentials() ?? await registerParticipant();
-        const result = await loadStudy(creds);
-        if (cancelled) return;
-        const progress = result.progress;
-        let local: Record<string, any> = {};
-        try { local = JSON.parse(localStorage.getItem("leadership-journey-session-v1") || "{}"); } catch { /* leer */ }
-        const sameParticipant = local.participantId === creds.participantId;
-        const nextMode: Mode = progress?.mode === "individual" ? "individual" : "standard";
-        const completed = progress ? JSON.parse(progress.completed_cases_json || "[]") : [];
-        setCredentials(creds);
-        setMode(nextMode);
-        setCompletedCases(Array.isArray(completed) ? completed : []);
-        setExperience((Array.isArray(completed) ? completed.length : 0) * 25);
-        if (sameParticipant) {
-          const savedContact = COLLEAGUES.find(c => c.id === local.contactId) ?? null;
-          const savedCustom = local.customCase as LeadershipCase | undefined;
-          const savedCase = STANDARD_CASES.find(c => c.id === local.activeCaseId) ?? (savedCustom?.id === local.activeCaseId ? savedCustom : null);
-          setContact(savedContact);
-          setCustomCase(savedCustom ?? null);
-          setFormValues(local.formValues ?? {});
-          setIndividualSolution(local.individualSolution ?? "");
-          setDraftSolution(local.draftSolution ?? "");
-          setSubmittedSolution(local.submittedSolution ?? null);
-          setAiReflection(local.aiReflection ?? null);
-          setRatings(local.ratings ?? {});
-          setActiveCase(savedCase ?? null);
-          const requested = local.screen as Screen;
-          setScreen(requested === "scene" && !savedCase ? "map" : requested === "preview" && !savedCustom ? "form" : requested === "form" && !savedContact ? "map" : requested === "conversation" && !savedContact ? "map" : ["home","map","conversation","form","preview","scene"].includes(requested) ? requested : "home");
-        } else {
-          const remoteCase = STANDARD_CASES.find(c => c.id === progress?.active_case_id) ?? null;
-          setActiveCase(remoteCase);
-          setScreen(progress?.screen === "home" ? "home" : progress?.screen === "scene" && remoteCase ? "scene" : "map");
-        }
-        try { const s = await loadSummary(creds); const all = await listResults(creds); if (!cancelled) { setSummary(s.summary); setIndividualResults(all.filter(r => r.mode === "individual")); } } catch { /* Ergebnisse können später geladen werden */ }
-        setStudyReady(true);
-      } catch (error) {
-        if (!cancelled) setStudyError(error instanceof Error ? error.message : "Cloud-Verbindung fehlgeschlagen.");
-      }
-    }
-    void initialize();
-    return () => { cancelled = true; };
-  }, []);
+        const creds =
+          getCredentials() ?? (await registerParticipant());
 
-  // Lokalen Entwurf erhalten, Cloud-Spielstand ohne Freitext aktualisieren.
-  useEffect(() => {
-    if (!studyReady || !credentials) return;
-    try {
-      localStorage.setItem("leadership-journey-session-v1", JSON.stringify({
-        participantId: credentials.participantId, screen, mode,
-        activeCaseId: activeCase?.id ?? null, contactId: contact?.id ?? null,
-        customCase, formValues, individualSolution, draftSolution,
-        submittedSolution, aiReflection, ratings,
-      }));
-    } catch { /* Browser kann lokalen Speicher blockieren */ }
-    if (saveTimer.current) clearTimeout(saveTimer.current);
-    saveTimer.current = setTimeout(() => {
-      void saveProgress(credentials, { mode, screen, activeCaseId: activeCase?.id ?? null, completedCases })
-        .catch(() => setStudyError("Spielstand konnte nicht in der Cloud gespeichert werden."));
+        const result = await loadStudy(creds);
+
+        if (cancelled) return        .catch(() => setStudyError("Spielstand konnte nicht in der Cloud gespeichert werden."));
     }, 700);
     return () => { if (saveTimer.current) clearTimeout(saveTimer.current); };
   }, [studyReady, credentials, screen, mode, activeCase, contact, customCase, formValues, individualSolution, draftSolution, submittedSolution, aiReflection, ratings, completedCases]);
@@ -576,6 +587,7 @@ export default function App() {
     } catch (error) { setStudyError(error instanceof Error ? error.message : "Ergebnis konnte nicht geladen werden."); }
     finally { setResultLoading(false); }
   }
+
   async function showSummary() {
     if (!credentials || summaryLoading) return;
     setSummaryLoading(true); setStudyError("");
@@ -589,6 +601,7 @@ export default function App() {
     } catch (error) { setStudyError(error instanceof Error ? error.message : "Abschlussreflexion konnte nicht erstellt werden."); }
     finally { setSummaryLoading(false); }
   }
+
   async function finishReflection(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (!activeCase || !credentials || savingRating || reflectionItems.some((_, index) => !ratings[index])) return;
@@ -644,9 +657,7 @@ export default function App() {
   function meetColleague(colleague: Colleague) {
     setContact(colleague);
     setScreen("conversation");
-  }
-
-  function interactWithPlace(placeId: string) {
+  }  function interactWithPlace(placeId: string) {
     if (mode === "standard") {
       if (placeId === "feedback") {
         const feedbackCase = STANDARD_CASES.find((item) => item.id === "feedback-conversation");
@@ -743,8 +754,7 @@ export default function App() {
           <span className="mobile-landscape-icon" aria-hidden="true">📱</span>
           <h2>Bitte drehe dein Smartphone</h2>
           <p>Für eine optimale Darstellung des Serious Games verwende dein Smartphone bitte im Querformat.</p>
-          <p>Sobald du dein Smartphone drehst, kannst du das Spiel fortsetzen.</p>
-        </div>
+          <p>Sobald du dein Smartphone drehst, kannst du das Spiel fortsetzen.</p>        </div>
       </div>
       <header className="topbar">
         <button className="brand" onClick={goHome} aria-label="Zur Startseite">
@@ -878,9 +888,7 @@ export default function App() {
                 </div>
               </div>
             )}
-          </div>
-
-          <aside className="strategy-panel">
+          </div>          <aside className="strategy-panel">
             <div className="player-card">
               <div className="player-heading">
                 <Avatar initials="DU" color="navy" label="Deine Spielfigur" />
@@ -1023,8 +1031,7 @@ export default function App() {
               {fieldErrors.uncertainty && <small role="alert" style={{ color: "#a32b22", display: "block", marginTop: 6 }}>{fieldErrors.uncertainty}</small>}
             </label>
             <label>
-              Welches Ziel verfolgte die Führungskraft?
-              <textarea name="goal" defaultValue={formValues.goal ?? ""} required maxLength={500} rows={3} />
+              Welches Ziel verfolgte die Führungskraft?              <textarea name="goal" defaultValue={formValues.goal ?? ""} required maxLength={500} rows={3} />
               {fieldErrors.goal && <small role="alert" style={{ color: "#a32b22", display: "block", marginTop: 6 }}>{fieldErrors.goal}</small>}
             </label>
             <label>
