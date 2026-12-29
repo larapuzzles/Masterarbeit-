@@ -285,7 +285,7 @@ const COLLEAGUES: Colleague[] = [
     name: "Sam",
     role: "Projektleitung",
     placeId: "workspace",
-    placeName: "Kantine",
+    placeName: "Büroflur",
     initials: "S",
     color: "teal",
   },
@@ -438,6 +438,7 @@ export default function App() {
   const [restoreId, setRestoreId] = useState("");
   const [restoreToken, setRestoreToken] = useState("");
   const [showAccess, setShowAccess] = useState(false);
+  const [showRecoveryCode, setShowRecoveryCode] = useState(false);
   const saveTimer = useRef<ReturnType<typeof setTimeout> | null>(null);    // Dynamische sichtbare Flaeche: Chrome-Adressleiste und Bildschirmtastatur.
     useEffect(() => {
       const root = document.documentElement;
@@ -694,16 +695,17 @@ export default function App() {
     setSavedMessage("Bewertung wird sicher gespeichert ...");
     try {
         if (!submittedSolution || !aiReflection) throw new Error("Die KI-Reflexion ist noch nicht vollständig.");
+        const submittedMode: Mode = activeCase.id.startsWith("individual-") ? "individual" : "standard";
         await saveResult(credentials, {
-          mode, caseId: activeCase.id, title: activeCase.title,
+          mode: submittedMode, caseId: activeCase.id, title: activeCase.title,
           situation: activeCase.situation, roles: activeCase.roles, challenge: activeCase.challenge,
           solution: submittedSolution, reflection: aiReflection,
           ratings: reflectionItems.map((_, index) => ratings[index]),
         });
       const updated = completedCases.includes(activeCase.id) ? completedCases : [...completedCases, activeCase.id];
-      await saveProgress(credentials, { mode, screen: "map", activeCaseId: null, completedCases: updated });
+      await saveProgress(credentials, { mode: submittedMode, screen: "map", activeCaseId: null, completedCases: updated });
       setCompletedCases(updated);
-      if (mode === "individual") { const newResult: SavedResult = {mode,caseId:activeCase.id,title:activeCase.title,situation:activeCase.situation,roles:activeCase.roles,challenge:activeCase.challenge,solution:submittedSolution!,reflection:aiReflection!,ratings:reflectionItems.map((_,index)=>ratings[index])}; setIndividualResults(prev => [...prev, newResult]); }
+      if (submittedMode === "individual") { const newResult: SavedResult = {mode: submittedMode,caseId:activeCase.id,title:activeCase.title,situation:activeCase.situation,roles:activeCase.roles,challenge:activeCase.challenge,solution:submittedSolution!,reflection:aiReflection!,ratings:reflectionItems.map((_,index)=>ratings[index])}; setIndividualResults(prev => [...prev, newResult]); }
       setExperience(updated.length * 25);
       setScreen("map");
       setActiveCase(null);
@@ -876,20 +878,32 @@ export default function App() {
       )}
       {studyReady && credentials && (
         <section className="form-page" style={{ paddingTop: 8, paddingBottom: 8 }}>
-          <p><strong>Deine Probanden-ID:</strong> {credentials.participantId}
-            <button className="quiet-button" type="button" onClick={() => setShowAccess(v => !v)}>
-              {showAccess ? "Zugangsdaten ausblenden" : "Wiederherstellungscode anzeigen"}
+          <p>
+            <strong>Dein Spielstand wird automatisch gespeichert.</strong>{" "}
+            <button className="quiet-button" type="button" aria-expanded={showAccess}
+              onClick={() => { setShowAccess(v => !v); setShowRecoveryCode(false); }}>
+              {showAccess ? "Zugangsdaten schließen" : "Zugangsdaten verwalten"}
             </button>
           </p>
-          {showAccess && <div role="note"><p>Bewahre ID und Wiederherstellungscode getrennt und sicher auf. Wer beides kennt, kann deinen Spielstand öffnen.</p><code style={{ overflowWrap: "anywhere" }}>{credentials.token}</code></div>}
+          {showAccess && (
+            <div role="group" aria-label="Zugangsdaten" style={{ overflowWrap: "anywhere" }}>
+              <p><strong>Probanden-ID:</strong> {credentials.participantId}</p>
+              <p>Bewahre ID und Wiederherstellungscode getrennt und sicher auf. Wer beides kennt, kann deinen Spielstand öffnen.</p>
+              <button className="quiet-button" type="button" aria-expanded={showRecoveryCode}
+                onClick={() => setShowRecoveryCode(v => !v)}>
+                {showRecoveryCode ? "Wiederherstellungscode verbergen" : "Wiederherstellungscode anzeigen"}
+              </button>
+              {showRecoveryCode && <p><code style={{ overflowWrap: "anywhere" }}>{credentials.token}</code></p>}
+              <details><summary>Spielstand von anderem Gerät wiederherstellen</summary>
+                <form onSubmit={restoreParticipant}>
+                  <label>Probanden-ID <input required value={restoreId} onChange={e => setRestoreId(e.target.value)} /></label>
+                  <label>Wiederherstellungscode <input required type="password" value={restoreToken} onChange={e => setRestoreToken(e.target.value)} /></label>
+                  <button className="primary-button" type="submit">Spielstand laden</button>
+                </form>
+              </details>
+            </div>
+          )}
           {studyError && <p role="alert">{studyError}</p>}
-          <details><summary>Spielstand von anderem Gerät wiederherstellen</summary>
-            <form onSubmit={restoreParticipant}>
-              <label>Probanden-ID <input required value={restoreId} onChange={e => setRestoreId(e.target.value)} /></label>
-              <label>Wiederherstellungscode <input required value={restoreToken} onChange={e => setRestoreToken(e.target.value)} /></label>
-              <button className="primary-button" type="submit">Spielstand laden</button>
-            </form>
-          </details>
         </section>
       )}
       {studyReady && screen === "home" && (
