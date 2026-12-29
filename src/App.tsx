@@ -890,12 +890,6 @@ export default function App() {
           <span className="brand-mark">L</span>
           <span>LEADERSHIP <b>JOURNEY</b></span>
         </button>
-        <div className="topbar-right">
-          <span className="mode-indicator">
-            {mode === "standard" ? "UNTERNEHMENSCAMPUS" : "KOLLEGIALE BERATUNG"}
-          </span>
-          <span className="experience-pill">✦ {experience} EP</span>
-        </div>
       </header>
 
       {!studyReady && (
