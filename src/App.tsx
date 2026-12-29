@@ -285,7 +285,7 @@ const COLLEAGUES: Colleague[] = [
     name: "Sam",
     role: "Projektleitung",
     placeId: "workspace",
-    placeName: "Büroflur",
+    placeName: "Kantine",
     initials: "S",
     color: "teal",
   },
