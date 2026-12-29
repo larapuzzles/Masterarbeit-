@@ -4402,3 +4402,26 @@ html, body { margin: 0; min-height: 100%; overflow-x: hidden; overflow-y: auto; 
     scroll-margin-bottom: 40vh;
   }
 }
+
+/* Mein Spielstand: fixed overlay, also available when hallway header is hidden */
+.lj-menu-trigger { position: fixed; z-index: 90; top: max(12px, env(safe-area-inset-top)); right: max(14px, env(safe-area-inset-right)); padding: 10px 15px; border: 1px solid #a4d9e6; border-radius: 10px; background: #0a3853; color: white; font-weight: 750; box-shadow: 0 4px 14px #092b4955; cursor: pointer; }
+.lj-menu-backdrop { position: fixed; inset: 0; z-index: 100; display: grid; place-items: center; padding: 12px; background: #081e32b8; }
+.lj-menu-dialog { display: flex; flex-direction: column; width: min(840px, 100%); max-height: min(90dvh, var(--lj-visible-height, 90dvh)); overflow: hidden; border-radius: 16px; background: #f8fbfd; color: #172a3d; box-shadow: 0 20px 60px #0006; }
+.lj-menu-heading { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 18px 20px 10px; }
+.lj-menu-heading h2 { margin: 0; color: #092b49; }
+.lj-menu-tabs { display: flex; flex-wrap: wrap; gap: 7px; padding: 8px 20px 14px; border-bottom: 1px solid #d7e1eb; }
+.lj-menu-tabs button { padding: 9px 12px; border: 1px solid #ccdbe4; border-radius: 8px; background: white; color: #25445d; cursor: pointer; font-weight: 650; }
+.lj-menu-tabs .lj-tab-active { background: #0c587b; color: white; border-color: #0c587b; }
+.lj-menu-content { min-height: 120px; overflow: auto; overscroll-behavior: contain; padding: 20px; line-height: 1.55; }
+.lj-menu-content h3 { margin: 8px 0 14px; color: #092b49; }
+.lj-menu-content h4 { margin: 18px 0 8px; color: #0c587b; }
+.lj-result { padding: 14px; margin: 10px 0; border: 1px solid #d7e1eb; border-radius: 9px; background: white; }
+.lj-result-button { display: block; width: 100%; margin: 8px 0; padding: 12px; border: 1px solid #cadce7; border-radius: 8px; background: white; color: #164f74; text-align: left; cursor: pointer; }
+.lj-result-button:hover { background: #edf7fb; }
+.lj-break { overflow-wrap: anywhere; }
+.lj-menu-content details { margin: 14px 0; }
+.lj-menu-content summary { cursor: pointer; font-weight: 700; }
+.lj-restore-form { display: grid; gap: 12px; margin-top: 14px; }
+.lj-restore-form label { display: grid; gap: 5px; }
+.lj-restore-form input { width: 100%; min-width: 0; padding: 10px; border: 1px solid #a9c2d0; border-radius: 6px; }
+@media (max-width: 700px) { .lj-menu-trigger { top: 8px; right: 8px; padding: 7px 10px; font-size: 12px; } .lj-menu-dialog { max-height: min(95dvh, var(--lj-visible-height, 95dvh)); } .lj-menu-heading { padding: 10px 12px 6px; } .lj-menu-tabs { padding: 7px 12px; gap: 4px; } .lj-menu-tabs button { padding: 6px 8px; font-size: 12px; } .lj-menu-content { padding: 12px; } }
