@@ -1032,7 +1032,6 @@ export default function App() {
               <textarea name="actualSolution" defaultValue={formValues.actualSolution ?? ""} required maxLength={1200} rows={5} placeholder="Beschreibe dein tatsächliches Vorgehen und deine Entscheidungen." />
               {fieldErrors.actualSolution && <small role="alert" style={{ color: "#a32b22", display: "block", marginTop: 6 }}>{fieldErrors.actualSolution}</small>}
             </label>
-            {solutionValidationError && <p role="alert" className="privacy-warning">{solutionValidationError}</p>}
             <button className="primary-button" type="submit">Fallvorschau erstellen</button>
           </form>
 
