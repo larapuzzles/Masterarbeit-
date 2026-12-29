@@ -820,7 +820,7 @@ export default function App() {
                 </span>
                 <span className="mode-index">01 / STANDARD</span>
                 <strong>Vorgegebene Fälle</strong>
-                <span className="mode-description">Erkunde den Unternehmenscampus und meistere sechs vorbereitete Führungssituationen.</span>
+                <span className="mode-description">Erkunde den Unternehmenscampus und meistere drei vorbereitete Führungssituationen.</span>
                 <span className="mode-feature">6 Missionen · klare Lernziele</span>
                 <span className="card-link">Missionskarte öffnen <b>→</b></span>
               </button>
