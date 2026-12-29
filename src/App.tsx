@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
+import { createPortal } from "react-dom";
 import OfficeHallway from "./components/OfficeHallway";
 import { generateReflection } from "./webllmReflection";
 import {
@@ -898,7 +899,7 @@ export default function App() {
           {studyError && <p role="alert">{studyError} Bitte prüfe die Cloudflare-Verbindung und lade die Seite neu.</p>}
         </section>
       )}
-      {studyReady && credentials && (
+      {studyReady && credentials && createPortal(
         <>
           <button type="button" className="lj-menu-trigger" onClick={() => void openPlayerMenu()} aria-haspopup="dialog" aria-expanded={menuOpen}>
             ☰ Mein Spielstand
@@ -919,6 +920,7 @@ export default function App() {
                   {studyError && <p role="alert">{studyError}</p>}
                   {menuTab === "progress" && <>
                     <h3>Dein Fortschritt</h3>
+                    <p><strong>Aktueller Spielmodus:</strong> {mode === "standard" ? "Standardmodus" : "Kollegiale Beratung"}</p>
                     <p><strong>Standardmodus:</strong> {standardProgress} von 3 Situationen abgeschlossen</p>
                     <p><strong>Individualmodus:</strong> {individualProgress} Situation(en) abgeschlossen</p>
                     <p><strong>Entwicklungspunkte:</strong> {experience} EP. Die Punkte zeigen nur Spielfortschritt, keine Führungskompetenz.</p>
@@ -955,7 +957,8 @@ export default function App() {
               </section>
             </div>
           )}
-        </>
+        </>,
+        document.body
       )}
       {studyReady && screen === "home" && (
         <section className="welcome-screen">
