@@ -421,7 +421,7 @@ export default function App() {
   const [savedMessage, setSavedMessage] = useState("");
   const [formValues, setFormValues] = useState<Record<string, string>>({});
   const [individualSolution, setIndividualSolution] = useState("");
-  const [solutionValidationError, setSolutionValidationError] = useState("");
+  const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
   const [aiLoading, setAiLoading] = useState(false);
   const [aiProgress, setAiProgress] = useState("");
   const [aiError, setAiError] = useState("");
@@ -684,29 +684,14 @@ export default function App() {
     const goal = get("goal");
     const actualSolution = get("actualSolution");
 
-    if (![roles, challenge, context, decision, uncertainty, goal, actualSolution].every(Boolean)) {
-      return;
+    const fields = ["roles", "challenge", "context", "decision", "uncertainty", "goal", "actualSolution"];
+    const errors: Record<string, string> = {};
+    for (const key of fields) {
+      const count = get(key).length;
+      if (count < 20) errors[key] = `Bitte noch ${20 - count} Zeichen ergänzen (mindestens 20 Zeichen).`;
     }
-
-    const minimumWords: Record<string, number> = {
-      roles: 3, challenge: 15, context: 15, decision: 10,
-      uncertainty: 5, goal: 10, actualSolution: 20,
-    };
-    const labels: Record<string, string> = {
-      roles: "Beteiligte Rollen", challenge: "Zentrale Herausforderung",
-      context: "Was geschah unmittelbar vorher?", decision: "Welche Entscheidung musste getroffen werden?",
-      uncertainty: "Welche Informationen waren unsicher?", goal: "Welches Ziel wurde verfolgt?",
-      actualSolution: "Tatsächliches Vorgehen",
-    };
-    const insufficient = Object.entries(minimumWords).filter(([key, minimum]) =>
-      get(key).split(/\s+/).filter(Boolean).length < minimum
-    );
-    if (insufficient.length) {
-      setSolutionValidationError("Bitte ergänze folgende Angaben vor der Fallvorschau: " +
-        insufficient.map(([key, minimum]) => `${labels[key]} (mindestens ${minimum} Wörter)`).join("; ") + ".");
-      return;
-    }
-    setSolutionValidationError("");
+    setFieldErrors(errors);
+    if (Object.keys(errors).length > 0) return;
     setIndividualSolution(actualSolution);
     setCustomCase({
       id: `individual-${Date.now()}`,
@@ -726,7 +711,7 @@ export default function App() {
   }
 
   function confirmCustomCase() {
-    if (!customCase || individualSolution.trim().split(/\s+/).filter(Boolean).length < 20) return;
+    if (!customCase || individualSolution.trim().length < 20) return;
     setReadOnlyResult(null);
     setActiveCase(customCase);
     resetReflection();
@@ -993,12 +978,17 @@ export default function App() {
             Bitte keine Namen, Unternehmensnamen, Gesundheitsdaten oder andere identifizierbare Informationen eingeben.
           </p>
 
-          <form className="case-form" onSubmit={makeCustomPreview}
+          <form className="case-form" noValidate onSubmit={makeCustomPreview}
             onChange={(event) => {
               const target = event.target;
               if (target instanceof HTMLInputElement || target instanceof HTMLTextAreaElement) {
                 setFormValues((previous) => ({ ...previous, [target.name]: target.value }));
-                setSolutionValidationError("");
+                setFieldErrors((previous) => {
+                if (!previous[target.name]) return previous;
+                const next = { ...previous };
+                delete next[target.name];
+                return next;
+              });
               }
             }}>
             <label>
@@ -1010,30 +1000,37 @@ export default function App() {
                 maxLength={180}
                 placeholder="Zum Beispiel: Führungskraft und zwei Teammitglieder"
               />
+              {fieldErrors.roles && <small role="alert" style={{ color: "#a32b22", display: "block", marginTop: 6 }}>{fieldErrors.roles}</small>}
             </label>
             <label>
               Was war die zentrale Herausforderung?
               <textarea name="challenge" defaultValue={formValues.challenge ?? ""} required maxLength={500} rows={3} />
+              {fieldErrors.challenge && <small role="alert" style={{ color: "#a32b22", display: "block", marginTop: 6 }}>{fieldErrors.challenge}</small>}
             </label>
             <label>
               Was geschah unmittelbar vor der Situation?
               <textarea name="context" defaultValue={formValues.context ?? ""} required maxLength={700} rows={3} />
+              {fieldErrors.context && <small role="alert" style={{ color: "#a32b22", display: "block", marginTop: 6 }}>{fieldErrors.context}</small>}
             </label>
             <label>
               Welche Entscheidung musste getroffen werden?
               <textarea name="decision" defaultValue={formValues.decision ?? ""} required maxLength={500} rows={3} />
+              {fieldErrors.decision && <small role="alert" style={{ color: "#a32b22", display: "block", marginTop: 6 }}>{fieldErrors.decision}</small>}
             </label>
             <label>
               Welche Informationen waren unsicher?
               <textarea name="uncertainty" defaultValue={formValues.uncertainty ?? ""} required maxLength={500} rows={3} />
+              {fieldErrors.uncertainty && <small role="alert" style={{ color: "#a32b22", display: "block", marginTop: 6 }}>{fieldErrors.uncertainty}</small>}
             </label>
             <label>
               Welches Ziel verfolgte die Führungskraft?
               <textarea name="goal" defaultValue={formValues.goal ?? ""} required maxLength={500} rows={3} />
+              {fieldErrors.goal && <small role="alert" style={{ color: "#a32b22", display: "block", marginTop: 6 }}>{fieldErrors.goal}</small>}
             </label>
             <label>
               Wie hast du als Führungskraft die Situation tatsächlich gelöst?
               <textarea name="actualSolution" defaultValue={formValues.actualSolution ?? ""} required maxLength={1200} rows={5} placeholder="Beschreibe dein tatsächliches Vorgehen und deine Entscheidungen." />
+              {fieldErrors.actualSolution && <small role="alert" style={{ color: "#a32b22", display: "block", marginTop: 6 }}>{fieldErrors.actualSolution}</small>}
             </label>
             {solutionValidationError && <p role="alert" className="privacy-warning">{solutionValidationError}</p>}
             <button className="primary-button" type="submit">Fallvorschau erstellen</button>
