@@ -4266,3 +4266,135 @@ html, body { margin: 0; min-height: 100%; overflow-x: hidden; overflow-y: auto; 
   .app-screen-form .case-form textarea { min-height: 92px; }
   .office-hallway { overflow: hidden; }
 }
+/* ==========================================================
+   LEADERSHIP JOURNEY
+   Dynamische Smartphone-Anpassung
+   Chrome-Adressleiste, Tastatur und Bildschirmdrehung
+   ========================================================== */
+
+@media (pointer: coarse) and (orientation: landscape) {
+
+  /* Sichtbare Bildschirmhöhe berücksichtigen */
+
+  .app-shell-hallway {
+    min-height: var(--lj-visible-height, 100dvh);
+    height: var(--lj-visible-height, 100dvh);
+    overflow: hidden;
+  }
+
+  .app-shell-hallway .hallway-layout,
+  .app-shell-hallway .hallway-layout .main-column {
+    height: 100%;
+    min-height: 0;
+    overflow: hidden;
+  }
+
+  /* Standardmodus und Individualmodus */
+
+  .app-shell-hallway .office-hallway,
+  .app-shell-hallway .office-hallway-individual {
+    width: min(
+      100vw,
+      calc(var(--lj-visible-height, 100dvh) * 1.5)
+    );
+
+    max-width: 100vw;
+    height: auto;
+    min-height: 0;
+    max-height: var(--lj-visible-height, 100dvh);
+
+    aspect-ratio: 3 / 2;
+    margin-inline: auto;
+    overflow: hidden;
+  }
+
+  /* Büroszene proportional darstellen */
+
+  .app-shell-hallway
+  .office-hallway
+  .office-hallway-image {
+    object-fit: fill;
+  }
+
+  /* Gesprächsfenster automatisch anpassen */
+
+  .app-shell-hallway .conversation-panel {
+    position: fixed;
+    z-index: 50;
+
+    top: calc(
+      var(--lj-viewport-offset, 0px) + 8px
+    );
+
+    right: 12px;
+    bottom: auto;
+    left: auto;
+
+    width: min(440px, 52vw);
+    max-width: calc(100vw - 24px);
+
+    max-height: calc(
+      var(--lj-visible-height, 100dvh) - 16px
+    );
+
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    -webkit-overflow-scrolling: touch;
+
+    padding: clamp(10px, 2vh, 20px);
+  }
+
+  /* Gesprächstext */
+
+  .app-shell-hallway
+  .conversation-panel blockquote {
+    margin-block: 10px 6px;
+
+    font-size: clamp(
+      12px,
+      1.8vw,
+      17px
+    );
+
+    line-height: 1.35;
+  }
+
+  /* Gesprächsbuttons */
+
+  .app-shell-hallway
+  .conversation-panel
+  .conversation-actions {
+    flex-direction: row;
+  }
+
+  .app-shell-hallway
+  .conversation-panel
+  .conversation-actions button {
+    width: auto;
+    min-height: 38px;
+  }
+
+  /* Eingabemasken und Reflexionsansichten */
+
+  .app-screen-form,
+  .app-screen-preview,
+  .app-screen-scene {
+    min-height: var(
+      --lj-visible-height,
+      100dvh
+    );
+
+    height: auto;
+    overflow: visible;
+  }
+
+  /* Aktives Eingabefeld sichtbar halten */
+
+  .app-screen-form input,
+  .app-screen-form textarea,
+  .app-screen-scene textarea,
+  .reflection-card textarea {
+    scroll-margin-top: 18px;
+    scroll-margin-bottom: 40vh;
+  }
+}
