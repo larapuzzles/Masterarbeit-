@@ -4557,3 +4557,36 @@ body > .lj-menu-backdrop { position: fixed; inset: 0; z-index: 10000; }
   .lj-fixed-topbar .brand { font-size: 11px; }
   .lj-fixed-topbar .lj-menu-trigger { padding: 7px 9px; font-size: 12px; }
 }
+
+/* Bueroansicht unter der dauerhaft festen Kopfzeile: vollstaendig sichtbar */
+.app-shell.lj-scroll-region.app-shell-hallway {
+  height: calc(100dvh - var(--lj-header-height));
+  max-height: calc(100dvh - var(--lj-header-height));
+  overflow: hidden;
+}
+.app-shell-hallway .hallway-layout,
+.app-shell-hallway .hallway-layout .main-column {
+  height: 100%;
+  min-height: 0;
+  overflow: hidden;
+}
+.app-shell-hallway .office-hallway,
+.app-shell-hallway .office-hallway-individual {
+  width: min(100vw, calc((100dvh - var(--lj-header-height)) * 1.5));
+  max-width: 100%;
+  height: auto;
+  min-height: 0;
+  max-height: 100%;
+  aspect-ratio: 3 / 2;
+  margin: 0 auto;
+  overflow: hidden;
+}
+@media (pointer: coarse) {
+  .app-shell-hallway .office-hallway,
+  .app-shell-hallway .office-hallway-individual {
+    width: min(100vw, calc((var(--lj-visible-height, 100dvh) - var(--lj-header-height)) * 1.5));
+    min-height: 0;
+    max-height: 100%;
+    aspect-ratio: 3 / 2;
+  }
+}
