@@ -4455,3 +4455,58 @@ html, body { margin: 0; min-height: 100%; overflow-x: hidden; overflow-y: auto; 
     font-size: 12px;
   }
 }
+
+/* Scrollstruktur: ausschliesslich die Spielansicht scrollt, nicht das Dokument. */
+html, body {
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  overflow: hidden;
+  overscroll-behavior: none;
+}
+#root {
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  overflow: hidden;
+}
+.app-shell.lj-scroll-region {
+  height: 100dvh;
+  min-height: 0;
+  max-height: 100dvh;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior-y: contain;
+  -webkit-overflow-scrolling: touch;
+  scroll-padding-top: 70px;
+  scroll-padding-bottom: 28vh;
+}
+.app-shell.lj-scroll-region.app-shell-hallway {
+  height: 100dvh;
+  min-height: 0;
+  overflow: hidden;
+}
+/* Das Portal liegt als direktes Kind von body ausserhalb des Scrollbereichs. */
+body > .lj-menu-trigger {
+  position: fixed !important;
+  top: 12px !important;
+  right: 16px !important;
+  left: auto !important;
+  bottom: auto !important;
+  z-index: 9999;
+}
+body > .lj-menu-backdrop { position: fixed; inset: 0; z-index: 10000; }
+@media (pointer: coarse) {
+  .app-shell.lj-scroll-region:not(.app-shell-hallway) {
+    height: var(--lj-visible-height, 100dvh);
+    max-height: var(--lj-visible-height, 100dvh);
+  }
+  .app-shell.lj-scroll-region input,
+  .app-shell.lj-scroll-region textarea {
+    scroll-margin-top: 80px;
+    scroll-margin-bottom: 35vh;
+  }
+}
+@media (max-width: 700px) {
+  body > .lj-menu-trigger { top: 8px !important; right: 8px !important; }
+}
