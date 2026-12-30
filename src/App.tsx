@@ -301,7 +301,7 @@ const COLLEAGUES: Colleague[] = [
   },
   {
     id: "noa",
-    name: "Noa",
+    name: "Julia",
     role: "Fachexpertise",
     placeId: "meeting",
     placeName: "Meetingraum",
