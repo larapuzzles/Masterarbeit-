@@ -872,7 +872,7 @@ export default function App() {
   };
   return (
     <main
-      className={`app-shell app-screen-${screen}${
+      className={`app-shell lj-scroll-region app-screen-${screen}${
         screen === "map" || screen === "conversation"
           ? " app-shell-hallway"
           : ""
