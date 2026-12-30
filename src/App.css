@@ -4510,3 +4510,50 @@ body > .lj-menu-backdrop { position: fixed; inset: 0; z-index: 10000; }
 @media (max-width: 700px) {
   body > .lj-menu-trigger { top: 8px !important; right: 8px !important; }
 }
+
+/* Feste Kopfzeile: getrennt vom scrollenden Spielinhalt */
+:root { --lj-header-height: 72px; }
+.lj-fixed-topbar {
+  position: fixed; top: 0; left: 0; right: 0;
+  height: var(--lj-header-height); z-index: 9998;
+  display: flex; align-items: center; justify-content: space-between;
+  gap: 16px; padding: 0 22px; box-sizing: border-box;
+  background: #0a304d; color: #fff;
+  box-shadow: 0 3px 14px rgb(9 43 73 / 16%);
+}
+.lj-fixed-topbar .brand { flex: 0 1 auto; min-width: 0; }
+.lj-fixed-topbar .lj-menu-trigger {
+  position: static !important; inset: auto !important;
+  top: auto !important; right: auto !important;
+  bottom: auto !important; left: auto !important;
+  transform: none !important; margin: 0; flex: 0 0 auto;
+  z-index: auto;
+}
+.app-shell.lj-scroll-region,
+.app-shell.lj-scroll-region.app-shell-hallway {
+  position: relative;
+  height: calc(100dvh - var(--lj-header-height));
+  max-height: calc(100dvh - var(--lj-header-height));
+  margin-top: var(--lj-header-height);
+  min-height: 0;
+  box-sizing: border-box;
+}
+.app-shell.lj-scroll-region:not(.app-shell-hallway) {
+  overflow-x: hidden; overflow-y: auto;
+  scroll-padding-top: 18px;
+}
+.app-shell.lj-scroll-region.app-shell-hallway { overflow: hidden; }
+@media (pointer: coarse) {
+  .app-shell.lj-scroll-region,
+  .app-shell.lj-scroll-region.app-shell-hallway,
+  .app-shell.lj-scroll-region:not(.app-shell-hallway) {
+    height: calc(var(--lj-visible-height, 100dvh) - var(--lj-header-height));
+    max-height: calc(var(--lj-visible-height, 100dvh) - var(--lj-header-height));
+  }
+}
+@media (max-width: 700px) {
+  :root { --lj-header-height: 58px; }
+  .lj-fixed-topbar { padding: 0 8px; gap: 8px; }
+  .lj-fixed-topbar .brand { font-size: 11px; }
+  .lj-fixed-topbar .lj-menu-trigger { padding: 7px 9px; font-size: 12px; }
+}
