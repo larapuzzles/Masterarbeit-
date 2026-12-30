@@ -871,7 +871,19 @@ export default function App() {
     },
   };
   return (
-    <main
+    <>
+      <header className="lj-fixed-topbar">
+        <button className="brand" onClick={goHome} aria-label="Zur Startseite">
+          <span className="brand-mark">L</span>
+          <span>LEADERSHIP <b>JOURNEY</b></span>
+        </button>
+        {studyReady && credentials && (
+          <button type="button" className="lj-menu-trigger" onClick={() => void openPlayerMenu()} aria-haspopup="dialog" aria-expanded={menuOpen}>
+            ☰ Mein Spielstand
+          </button>
+        )}
+      </header>
+      <main
       className={`app-shell lj-scroll-region app-screen-${screen}${
         screen === "map" || screen === "conversation"
           ? " app-shell-hallway"
@@ -886,12 +898,6 @@ export default function App() {
           <p>Für eine optimale Darstellung des Serious Games verwende dein Smartphone bitte im Querformat.</p>
           <p>Sobald du dein Smartphone drehst, kannst du das Spiel fortsetzen.</p>        </div>
       </div>
-      <header className="topbar">
-        <button className="brand" onClick={goHome} aria-label="Zur Startseite">
-          <span className="brand-mark">L</span>
-          <span>LEADERSHIP <b>JOURNEY</b></span>
-        </button>
-      </header>
 
       {!studyReady && (
         <section className="form-page" role="status">
@@ -901,9 +907,6 @@ export default function App() {
       )}
       {studyReady && credentials && createPortal(
         <>
-          <button type="button" className="lj-menu-trigger" onClick={() => void openPlayerMenu()} aria-haspopup="dialog" aria-expanded={menuOpen}>
-            ☰ Mein Spielstand
-          </button>
           {menuOpen && (
             <div className="lj-menu-backdrop" onMouseDown={event => { if (event.target === event.currentTarget) setMenuOpen(false); }}>
               <section className="lj-menu-dialog" role="dialog" aria-modal="true" aria-label="Mein Spielstand">
@@ -1361,6 +1364,7 @@ export default function App() {
         <span>LEADERSHIP JOURNEY</span>
         <span>Ein persönlicher Entwicklungsweg ohne Rangliste oder Vergleich.</span>
       </footer>
-    </main>
+      </main>
+    </>
   );
 }
